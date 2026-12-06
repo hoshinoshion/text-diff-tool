@@ -109,3 +109,23 @@ test("server-renders the saved theme", async () => {
   );
   assert.doesNotMatch(await renderPage(), /<html[^>]+data-theme=/);
 });
+
+test("controls stay disabled until the page hydrates", async () => {
+  // Before React hydrates, buttons have no handlers and React overwrites
+  // anything typed into the editors, so a click on "Start over" used to be
+  // silently lost on a slow load.
+  const html = await renderPage();
+  assert.match(html, /<main[^>]*\bdata-hydrated=["']false["']/i);
+
+  const buttons = html.match(/<button\b[^>]*>/gi) ?? [];
+  assert.ok(buttons.length >= 8, `expected the page's buttons, got ${buttons.length}`);
+  for (const button of buttons) {
+    assert.match(button, /\sdisabled(?:=["'][^"']*["'])?[\s>]/i, button);
+  }
+
+  const textareas = html.match(/<textarea\b[^>]*>/gi) ?? [];
+  assert.equal(textareas.length, 2);
+  for (const textarea of textareas) {
+    assert.match(textarea, /\sreadonly(?:=["'][^"']*["'])?[\s>]/i, textarea);
+  }
+});
