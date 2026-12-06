@@ -95,3 +95,10 @@ test("defines dark colors for the system setting and for a manual choice", () =>
     "component rules should use color tokens",
   );
 });
+
+test("shows no visible Before/After labels above the editors or the result", () => {
+  assert.doesNotMatch(page, />\s*\{t\.(before|after)\}\s*</);
+  assert.doesNotMatch(page, /diff-column-labels|diff-pane-label/);
+  assert.match(page, /aria-label=\{t\.before\}/);
+  assert.match(page, /aria-label=\{t\.after\}/);
+});

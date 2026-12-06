@@ -475,10 +475,6 @@ const DiffTable = memo(function DiffTable({
       {wrapLines ? (
         <div className="diff-scroll">
           <div className="diff-rows">
-            <div className="diff-column-labels" aria-hidden="true">
-              <span>{t.before}</span>
-              <span>{t.after}</span>
-            </div>
             {items.map((item) =>
               item.type === "row" ? (
                 <div
@@ -500,9 +496,6 @@ const DiffTable = memo(function DiffTable({
         <div className="parallel-diff">
           {(["left", "right"] as const).map((side) => (
             <div className="diff-pane-group" key={side}>
-              <div className="diff-pane-label">
-                {side === "left" ? t.before : t.after}
-              </div>
               <div
                 className="diff-pane"
                 ref={side === "left" ? leftDiffPane : rightDiffPane}
@@ -841,7 +834,7 @@ export default function Home() {
           <div className="sheets">
             <article className="sheet sheet-before">
               <div className="sheet-heading">
-                <span className="sheet-label">{t.before}</span>
+                <span className="sheet-label" aria-hidden="true" />
                 <span className="sheet-count">
                   <CountLabel count={result?.leftCount} t={t} />
                 </span>
@@ -894,7 +887,7 @@ export default function Home() {
 
             <article className="sheet sheet-after">
               <div className="sheet-heading">
-                <span className="sheet-label">{t.after}</span>
+                <span className="sheet-label" aria-hidden="true" />
                 <span className="sheet-count">
                   <CountLabel count={result?.rightCount} t={t} />
                 </span>
