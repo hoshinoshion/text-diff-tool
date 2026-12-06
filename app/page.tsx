@@ -256,6 +256,21 @@ function subscribeToScreenWidth(onStoreChange: () => void) {
   return () => query.removeEventListener("change", onStoreChange);
 }
 
+// Until React hydrates, the server-rendered controls have no event handlers: a
+// click does nothing and React overwrites anything typed into the editors.
+// Controls stay disabled until then so they never look ready when they aren't.
+function subscribeToNothing() {
+  return () => {};
+}
+
+function useHydrated() {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+}
+
 function TextSegments({ segments }: { segments: Segment[] }) {
   return segments.map((segment, index) => (
     <span key={`${segment.kind}-${index}`} className={`token-${segment.kind}`}>
@@ -546,6 +561,7 @@ export default function Home() {
     getEffectiveTheme,
     getServerTheme,
   );
+  const hydrated = useHydrated();
   const narrowScreen = useSyncExternalStore(
     subscribeToScreenWidth,
     isNarrowScreen,
@@ -773,7 +789,7 @@ export default function Home() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" data-hydrated={hydrated ? "true" : "false"}>
       <header className="masthead">
         <div className="wordmark">
           <span className="wordmark-glyph" aria-hidden="true">
@@ -786,6 +802,7 @@ export default function Home() {
           <div className="language-switch" role="group" aria-label={t.languageLabel}>
             <button
               type="button"
+              disabled={!hydrated}
               aria-pressed={locale === "en"}
               onClick={() => selectLanguage("en")}
               lang="en"
@@ -794,6 +811,7 @@ export default function Home() {
             </button>
             <button
               type="button"
+              disabled={!hydrated}
               aria-pressed={locale === "zh-CN"}
               onClick={() => selectLanguage("zh-CN")}
               lang="zh-CN"
@@ -803,6 +821,7 @@ export default function Home() {
           </div>
           <button
             type="button"
+            disabled={!hydrated}
             className="icon-button"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? t.switchToLight : t.switchToDark}
@@ -831,7 +850,7 @@ export default function Home() {
                     className="icon-button"
                     type="button"
                     onClick={() => copyText("left")}
-                    disabled={!leftText}
+                    disabled={!hydrated || !leftText}
                     aria-label={t.copyBefore}
                     title={t.copyBefore}
                   >
@@ -841,7 +860,7 @@ export default function Home() {
                     className="icon-button"
                     type="button"
                     onClick={() => setLeftText("")}
-                    disabled={!leftText}
+                    disabled={!hydrated || !leftText}
                     aria-label={t.clearBefore}
                     title={t.clearBefore}
                   >
@@ -853,6 +872,7 @@ export default function Home() {
                 ref={leftEditor}
                 style={editorHeight ? { height: `${editorHeight}px` } : undefined}
                 value={leftText}
+                readOnly={!hydrated}
                 onChange={(event) => setLeftText(event.target.value)}
                 onScroll={(event) => syncEditorScroll(event.currentTarget, rightEditor.current)}
                 placeholder={t.beforePlaceholder}
@@ -863,6 +883,7 @@ export default function Home() {
 
             <button
               type="button"
+              disabled={!hydrated}
               className="swap-button"
               onClick={swapTexts}
               aria-label={t.swap}
@@ -882,7 +903,7 @@ export default function Home() {
                     className="icon-button"
                     type="button"
                     onClick={() => copyText("right")}
-                    disabled={!rightText}
+                    disabled={!hydrated || !rightText}
                     aria-label={t.copyAfter}
                     title={t.copyAfter}
                   >
@@ -892,7 +913,7 @@ export default function Home() {
                     className="icon-button"
                     type="button"
                     onClick={() => setRightText("")}
-                    disabled={!rightText}
+                    disabled={!hydrated || !rightText}
                     aria-label={t.clearAfter}
                     title={t.clearAfter}
                   >
@@ -904,6 +925,7 @@ export default function Home() {
                 ref={rightEditor}
                 style={editorHeight ? { height: `${editorHeight}px` } : undefined}
                 value={rightText}
+                readOnly={!hydrated}
                 onChange={(event) => setRightText(event.target.value)}
                 onScroll={(event) => syncEditorScroll(event.currentTarget, leftEditor.current)}
                 placeholder={t.afterPlaceholder}
@@ -923,6 +945,7 @@ export default function Home() {
                   <button
                     key={mode}
                     type="button"
+                    disabled={!hydrated}
                     aria-pressed={whitespace === mode}
                     title={whitespaceOptions[mode].title}
                     onClick={() => setWhitespace(mode)}
@@ -932,7 +955,12 @@ export default function Home() {
                 ))}
               </div>
             </div>
-            <button type="button" className="text-button" onClick={clearTexts}>
+            <button
+              type="button"
+              disabled={!hydrated}
+              className="text-button"
+              onClick={clearTexts}
+            >
               <RotateCcw size={14} aria-hidden="true" />
               {t.startOver}
             </button>
@@ -960,6 +988,7 @@ export default function Home() {
             <div className="view-options">
               <button
                 type="button"
+                disabled={!hydrated}
                 className="toggle"
                 aria-pressed={wrapLines}
                 onClick={() => setWrapLines(!wrapLines)}
@@ -971,6 +1000,7 @@ export default function Home() {
               </button>
               <button
                 type="button"
+                disabled={!hydrated}
                 className="toggle"
                 aria-pressed={foldUnchanged}
                 title={t.foldUnchangedTitle}

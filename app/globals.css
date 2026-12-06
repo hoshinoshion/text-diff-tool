@@ -677,6 +677,11 @@ textarea:focus-visible {
   color: var(--text-muted);
 }
 
+/* Controls wait for hydration (see useHydrated in app/page.tsx). */
+.app-shell[data-hydrated="false"] :is(button, textarea) {
+  cursor: progress;
+}
+
 /* Intro */
 
 .page {
