@@ -514,6 +514,8 @@ function carriesFiles(event: DragEvent<HTMLElement>) {
   return event.dataTransfer.types.includes("Files");
 }
 
+let rowOutlines: Animation[] = [];
+
 /** Scrolls to a result row and briefly outlines it. */
 function revealRow(rowIndex: number) {
   const cells = document.querySelectorAll<HTMLElement>(`[data-row="${rowIndex}"]`);
@@ -521,7 +523,9 @@ function revealRow(rowIndex: number) {
   window.scrollBy({
     top: cells[0].getBoundingClientRect().top - window.innerHeight / 3,
   });
-  for (const cell of cells) {
+  // Only the row visited last is outlined.
+  for (const outline of rowOutlines) outline.cancel();
+  rowOutlines = Array.from(cells, (cell) =>
     cell.animate(
       [
         { boxShadow: "inset 0 0 0 2px var(--ink)" },
@@ -529,8 +533,8 @@ function revealRow(rowIndex: number) {
         { boxShadow: "inset 0 0 0 2px transparent" },
       ],
       { duration: 1_200 },
-    );
-  }
+    ),
+  );
 }
 
 export default function Home() {
@@ -1028,7 +1032,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section aria-label={t.workspaceLabel}>
+      <section className="workbench" aria-label={t.workspaceLabel}>
         <div className="halves">
           {editors.map(({ side, label, text, count, editor, otherEditor, onText, ...labels }) => (
             <article
