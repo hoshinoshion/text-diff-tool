@@ -737,6 +737,10 @@ textarea:focus-visible {
   border-bottom-right-radius: 13px;
 }
 
+.sheet.is-drop-target textarea {
+  background: var(--added-line-bg);
+}
+
 .sheet-heading {
   min-height: 48px;
   padding: 0 10px 0 20px;
@@ -1070,6 +1074,26 @@ textarea:focus-visible {
 
 .legend-words {
   background: linear-gradient(90deg, var(--removed-token-bg) 50%, var(--added-token-bg) 50%);
+}
+
+/* Stays in view while a long result scrolls past. */
+.change-nav {
+  position: sticky;
+  bottom: 16px;
+  z-index: 1;
+  width: fit-content;
+  margin: 12px 0 0 auto;
+  padding: 3px 4px 3px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  background: var(--paper);
+  box-shadow: 0 1px 2px var(--shadow-color), 0 8px 20px -8px var(--shadow-color);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Diff table */
@@ -1501,7 +1525,11 @@ textarea:focus-visible {
     padding: 0 6px;
   }
 
-  .text-button {
-    margin-left: -10px;
+  .option-group + .option-group {
+    flex-direction: row;
+  }
+
+  .option-group .toggle {
+    margin-left: -8px;
   }
 }

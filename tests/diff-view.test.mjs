@@ -20,7 +20,7 @@ after(async () => {
 });
 
 const { buildRows } = await vite.ssrLoadModule("/lib/diff.ts");
-const { buildDisplayItems } = await vite.ssrLoadModule("/lib/diff-view.ts");
+const { buildDisplayItems, findChangeStarts } = await vite.ssrLoadModule("/lib/diff-view.ts");
 
 const lines = (count, change) =>
   Array.from({ length: count }, (_, index) =>
@@ -61,4 +61,10 @@ test("does not fold runs that are barely longer than the context", () => {
   const rows = buildRows(lines(10, -1), lines(10, 0).replace("line 9", "x"), "none");
   const items = buildDisplayItems(rows, true, new Set());
   assert.equal(items.every((item) => item.type === "row"), true);
+});
+
+test("finds the first row of each change", () => {
+  const rows = buildRows("a\nb\nc\nd\ne", "a\nX\nY\nd\nZ", "none");
+  assert.deepEqual(findChangeStarts(rows), [1, 4]);
+  assert.deepEqual(findChangeStarts(buildRows("a", "a", "none")), []);
 });

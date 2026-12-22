@@ -15,6 +15,12 @@ Production URL: [diff.hoshinoshion.com](https://diff.hoshinoshion.com)
 - Large inputs are compared in a Web Worker, so typing never waits for the diff
 - Unchanged lines collapse around each change (automatic for long results, with a switch)
 - Two whitespace options: ignore changes in the amount of whitespace (`git diff -b`) or ignore all whitespace (`git diff -w`)
+- Optional case-insensitive comparison
+- Buttons that jump to the previous or next change
+- Open or drop text files (UTF-8, UTF-16 and, in the Chinese interface, GBK/GB18030); drop two files at once to fill both sides
+- Copy or download the result as a unified patch
+- Undo for clearing the text or opening a file
+- Optionally keep the text in this browser across reloads (off by default)
 - Optional line wrapping
 - A single unified column on narrow screens
 - Light and dark themes that follow the system or a manual choice
