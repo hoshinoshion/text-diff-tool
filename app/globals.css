@@ -72,19 +72,19 @@
   --logo-left: #e6d3da;
   --logo-right: #c9b9ee;
   --logo-dot: #e8adbf;
-  --sheet-a-bg: #f8e2e9;
+  --sheet-a-bg: #e6d3da;
   --sheet-a-ink: #40272f;
   --sheet-a-dot: #9c4c67;
-  --sheet-b-bg: #e8e2f7;
-  --sheet-b-ink: #2e2438;
-  --sheet-b-dot: #6d57a8;
+  --sheet-b-bg: #483a5b;
+  --sheet-b-ink: #f4f0f8;
+  --sheet-b-dot: #c9b9ee;
   --bar-bg: #fbf6f9;
-  --sheet-a-line: #f0c9d5;
-  --sheet-a-token: #e09fb4;
-  --sheet-b-line: #d3c8f0;
-  --sheet-b-token: #b09de0;
+  --sheet-a-line: #f3cbd8;
+  --sheet-a-token: #dc93ab;
+  --sheet-b-line: #5f4f8f;
+  --sheet-b-token: #7862b8;
   --sheet-a-edge: #b35c78;
-  --sheet-b-edge: #7c66bd;
+  --sheet-b-edge: #c9beea;
 }
 
 /* Dark colors follow the system unless the visitor picked a theme. */
@@ -125,17 +125,17 @@
     --brand: #d3bfe8;
     --brand-text: #251c2e;
     --logo-tile: #67527f;
-    --sheet-a-bg: #432b37;
+    --sheet-a-bg: #4b3540;
     --sheet-a-ink: #f2e0e6;
     --sheet-a-dot: #e8adbf;
-    --sheet-b-bg: #352d54;
+    --sheet-b-bg: #3a2d4c;
     --sheet-b-ink: #f1eaf8;
     --sheet-b-dot: #c9b9f0;
     --bar-bg: #211b27;
-    --sheet-a-line: #5e3a4a;
-    --sheet-a-token: #93566d;
-    --sheet-b-line: #483d73;
-    --sheet-b-token: #6e5bb0;
+    --sheet-a-line: #653c4d;
+    --sheet-a-token: #985570;
+    --sheet-b-line: #4b3f7c;
+    --sheet-b-token: #6f5cb0;
     --sheet-a-edge: #d98aa3;
     --sheet-b-edge: #a893de;
   }
@@ -177,17 +177,17 @@
   --brand: #d3bfe8;
   --brand-text: #251c2e;
   --logo-tile: #67527f;
-  --sheet-a-bg: #432b37;
+  --sheet-a-bg: #4b3540;
   --sheet-a-ink: #f2e0e6;
   --sheet-a-dot: #e8adbf;
-  --sheet-b-bg: #352d54;
+  --sheet-b-bg: #3a2d4c;
   --sheet-b-ink: #f1eaf8;
   --sheet-b-dot: #c9b9f0;
   --bar-bg: #211b27;
-  --sheet-a-line: #5e3a4a;
-  --sheet-a-token: #93566d;
-  --sheet-b-line: #483d73;
-  --sheet-b-token: #6e5bb0;
+  --sheet-a-line: #653c4d;
+  --sheet-a-token: #985570;
+  --sheet-b-line: #4b3f7c;
+  --sheet-b-token: #6f5cb0;
   --sheet-a-edge: #d98aa3;
   --sheet-b-edge: #a893de;
 }
