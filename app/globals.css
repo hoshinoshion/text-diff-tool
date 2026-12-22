@@ -37,7 +37,7 @@
   --destructive: #a63d3d;
   --border: #dfcfd9;
   --input: #dfcfd9;
-  --ring: #483a5b;
+  --ring: #5f5174;
 
   --paper: #fdfafc;
   --paper-sunk: #f7f0f4;
@@ -47,9 +47,9 @@
   --rule-soft: #eadee5;
   --text-body: #2e2438;
   --text-muted: #675870;
-  --text-faint: #7c6c86;
-  --hover-bg: #eddfe7;
-  --pressed-bg: #e4d3dd;
+  --text-faint: #8c7e94;
+  --hover-bg: #e8dee5;
+  --pressed-bg: #ded1da;
   --shadow-color: rgb(72 40 80 / 9%);
   --chart-1: #f54900;
   --chart-2: #009689;
@@ -66,25 +66,23 @@
   --sidebar-accent-foreground: #2e2438;
   --sidebar-border: #dfcfd9;
   --sidebar-ring: #7c6c86;
-  --brand: #483a5b;
-  --brand-text: #fbf5f9;
-  --logo-tile: #483a5b;
+  --brand: #5f5174;
+  --brand-text: #fbf7fa;
+  --logo-tile: #5f5174;
   --logo-left: #e6d3da;
-  --logo-right: #c9b9ee;
-  --logo-dot: #e8adbf;
+  --logo-right: #cdc3dc;
+  --logo-dot: #dda9b9;
   --sheet-a-bg: #e6d3da;
   --sheet-a-ink: #40272f;
   --sheet-a-dot: #9c4c67;
-  --sheet-b-bg: #483a5b;
-  --sheet-b-ink: #f4f0f8;
-  --sheet-b-dot: #c9b9ee;
-  --bar-bg: #fbf6f9;
-  --sheet-a-line: #f3cbd8;
-  --sheet-a-token: #dc93ab;
-  --sheet-b-line: #5f4f8f;
-  --sheet-b-token: #7862b8;
-  --sheet-a-edge: #b35c78;
-  --sheet-b-edge: #c9beea;
+  --sheet-b-bg: #dcd6e6;
+  --sheet-b-ink: #332b40;
+  --sheet-b-dot: #77599e;
+  --bar-bg: #f4eef2;
+  --sheet-a-line: #dcbfca;
+  --sheet-a-token: #c98fa5;
+  --sheet-b-line: #cdc3dc;
+  --sheet-b-token: #ac97ca;
 }
 
 /* Dark colors follow the system unless the visitor picked a theme. */
@@ -108,7 +106,7 @@
     --destructive: #e89a94;
     --border: #3f3548;
     --input: #3f3548;
-    --ring: #d3bfe8;
+    --ring: #b8a7c9;
 
     --paper: #251f2b;
     --paper-sunk: #2a2331;
@@ -118,26 +116,24 @@
     --rule-soft: #32293a;
     --text-body: #ece4ee;
     --text-muted: #b3a5b9;
-    --text-faint: #91829a;
-    --hover-bg: #352c3d;
-    --pressed-bg: #43384d;
+    --text-faint: #7d7185;
+    --hover-bg: #383040;
+    --pressed-bg: #463c4f;
     --shadow-color: rgb(0 0 0 / 35%);
-    --brand: #d3bfe8;
-    --brand-text: #251c2e;
-    --logo-tile: #67527f;
+    --brand: #b8a7c9;
+    --brand-text: #241d2b;
+    --logo-tile: #67587a;
     --sheet-a-bg: #4b3540;
     --sheet-a-ink: #f2e0e6;
     --sheet-a-dot: #e8adbf;
-    --sheet-b-bg: #3a2d4c;
-    --sheet-b-ink: #f1eaf8;
-    --sheet-b-dot: #c9b9f0;
-    --bar-bg: #211b27;
-    --sheet-a-line: #653c4d;
-    --sheet-a-token: #985570;
-    --sheet-b-line: #4b3f7c;
-    --sheet-b-token: #6f5cb0;
-    --sheet-a-edge: #d98aa3;
-    --sheet-b-edge: #a893de;
+    --sheet-b-bg: #40384c;
+    --sheet-b-ink: #e8e2f2;
+    --sheet-b-dot: #c9b5e7;
+    --bar-bg: #262029;
+    --sheet-a-line: #61424f;
+    --sheet-a-token: #915c72;
+    --sheet-b-line: #524662;
+    --sheet-b-token: #776493;
   }
 }
 
@@ -160,7 +156,7 @@
   --destructive: #e89a94;
   --border: #3f3548;
   --input: #3f3548;
-  --ring: #d3bfe8;
+  --ring: #b8a7c9;
 
   --paper: #251f2b;
   --paper-sunk: #2a2331;
@@ -170,26 +166,24 @@
   --rule-soft: #32293a;
   --text-body: #ece4ee;
   --text-muted: #b3a5b9;
-  --text-faint: #91829a;
-  --hover-bg: #352c3d;
-  --pressed-bg: #43384d;
+  --text-faint: #7d7185;
+  --hover-bg: #383040;
+  --pressed-bg: #463c4f;
   --shadow-color: rgb(0 0 0 / 35%);
-  --brand: #d3bfe8;
-  --brand-text: #251c2e;
-  --logo-tile: #67527f;
+  --brand: #b8a7c9;
+  --brand-text: #241d2b;
+  --logo-tile: #67587a;
   --sheet-a-bg: #4b3540;
   --sheet-a-ink: #f2e0e6;
   --sheet-a-dot: #e8adbf;
-  --sheet-b-bg: #3a2d4c;
-  --sheet-b-ink: #f1eaf8;
-  --sheet-b-dot: #c9b9f0;
-  --bar-bg: #211b27;
-  --sheet-a-line: #653c4d;
-  --sheet-a-token: #985570;
-  --sheet-b-line: #4b3f7c;
-  --sheet-b-token: #6f5cb0;
-  --sheet-a-edge: #d98aa3;
-  --sheet-b-edge: #a893de;
+  --sheet-b-bg: #40384c;
+  --sheet-b-ink: #e8e2f2;
+  --sheet-b-dot: #c9b5e7;
+  --bar-bg: #262029;
+  --sheet-a-line: #61424f;
+  --sheet-a-token: #915c72;
+  --sheet-b-line: #524662;
+  --sheet-b-token: #776493;
 }
 
 /* A subset of Noto Serif SC with only the interface's headings, so they look
@@ -920,7 +914,6 @@ button:focus-visible {
   --side-dot: var(--sheet-a-dot);
   --side-line: var(--sheet-a-line);
   --side-token: var(--sheet-a-token);
-  --side-edge: var(--sheet-a-edge);
 }
 
 .pane-b,
@@ -930,7 +923,6 @@ button:focus-visible {
   --side-dot: var(--sheet-b-dot);
   --side-line: var(--sheet-b-line);
   --side-token: var(--sheet-b-token);
-  --side-edge: var(--sheet-b-edge);
 }
 
 .pane {
@@ -1098,16 +1090,8 @@ button:focus-visible {
   background: var(--side-line);
 }
 
-.pane .cm-editor .cm-lineNumbers .cm-line-changed,
-.pane .cm-editor .cm-lineNumbers .cm-spacer-fill-changed,
-.static-text .cm-line-changed .static-number {
-  box-shadow: inset 3px 0 var(--side-edge);
-}
-
 .cm-token-changed {
   border-radius: 3px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
   background: var(--side-token);
 }
 
@@ -1116,7 +1100,7 @@ button:focus-visible {
   background: repeating-linear-gradient(
     -45deg,
     transparent 0 5px,
-    color-mix(in srgb, var(--side-edge) 40%, transparent) 5px 6px
+    var(--side-line) 5px 6px
   );
 }
 
