@@ -1182,7 +1182,7 @@ export default function Home() {
           </div>
         ) : null}
       </footer>
-      <ColorPicker />
+      <ColorPicker disabled={!hydrated} />
       <Toaster position="bottom-center" offset={72} mobileOffset={72} richColors theme={theme} />
     </main>
   );

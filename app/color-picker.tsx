@@ -15,7 +15,7 @@ const COLORS = [
   { id: "mist", name: "雾蓝", swatch: "#8aa7bb" },
 ];
 
-export function ColorPicker() {
+export function ColorPicker({ disabled }: { disabled: boolean }) {
   const [color, setColor] = useState("purple");
 
   useEffect(() => {
@@ -36,6 +36,7 @@ export function ColorPicker() {
         <button
           key={id}
           type="button"
+          disabled={disabled}
           aria-pressed={color === id}
           onClick={() => {
             setColor(id);
