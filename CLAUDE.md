@@ -110,7 +110,7 @@ The page compares two equal texts, A and B, not an old and a new version, so UI 
 - Light values are defined on `:root`.
 - Dark values appear twice: once inside `@media (prefers-color-scheme: dark)` for `:root:not([data-theme="light"])`, and once for `:root[data-theme="dark"]`. Update both blocks together.
 - Component rules must use tokens. A test fails if a hex color appears outside the token blocks.
-- `.pane-a` (pink) and `.pane-b` (purple) set the `--side-*` colors, and everything inside a pane uses those.
+- `.pane-a` (pink) and `.pane-b` (purple) set the `--side-*` colors, and everything inside a pane uses those. The headings are solid blocks (`--sheet-*`); the texts sit on a neutral ground (`--text-*`), so that only the differences are colored.
 - Rules for the editors start with `.pane .cm-editor`, which outranks the styles CodeMirror adds.
 - Headings and the 手边 wordmark use `--font-heading`, a self-hosted subset of Noto Serif SC in `public/fonts/`. It holds printable ASCII and only the Chinese characters that the current headings use. A heading with a new character needs a new subset (`pyftsubset` on the weight 600 instance), or that character falls back to a system font.
 - The Tailwind `dark:` variant is redefined in the same file to follow these rules.

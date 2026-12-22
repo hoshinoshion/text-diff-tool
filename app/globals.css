@@ -78,11 +78,17 @@
   --sheet-b-bg: #483a5b;
   --sheet-b-ink: #f4f0f8;
   --sheet-b-dot: #c9b9ee;
-  --bar-bg: #fbf6f9;
-  --sheet-a-line: #dcbfca;
-  --sheet-a-token: #c98fa5;
-  --sheet-b-line: #5b4b74;
-  --sheet-b-token: #8570ae;
+  --bar-bg: #f5edf1;
+  --text-a-bg: #fdfafc;
+  --text-a-line: #f8e2e9;
+  --text-a-token: #ecbccb;
+  --text-a-edge: #cd8ba0;
+  --text-a-number: #8f4660;
+  --text-b-bg: #fdfafc;
+  --text-b-line: #e8e2f7;
+  --text-b-token: #c9beea;
+  --text-b-edge: #9482c8;
+  --text-b-number: #5b478f;
 }
 
 /* Dark colors follow the system unless the visitor picked a theme. */
@@ -129,11 +135,17 @@
     --sheet-b-bg: #3a2d4c;
     --sheet-b-ink: #f1eaf8;
     --sheet-b-dot: #c9b9f0;
-    --bar-bg: #211b27;
-    --sheet-a-line: #61424f;
-    --sheet-a-token: #915c72;
-    --sheet-b-line: #4b3c65;
-    --sheet-b-token: #7660a3;
+    --bar-bg: #1c1721;
+    --text-a-bg: #251f2b;
+    --text-a-line: #432b37;
+    --text-a-token: #774658;
+    --text-a-edge: #b06c83;
+    --text-a-number: #e8adbf;
+    --text-b-bg: #251f2b;
+    --text-b-line: #352d54;
+    --text-b-token: #5a4a90;
+    --text-b-edge: #8573bd;
+    --text-b-number: #c9b9f0;
   }
 }
 
@@ -179,11 +191,17 @@
   --sheet-b-bg: #3a2d4c;
   --sheet-b-ink: #f1eaf8;
   --sheet-b-dot: #c9b9f0;
-  --bar-bg: #211b27;
-  --sheet-a-line: #61424f;
-  --sheet-a-token: #915c72;
-  --sheet-b-line: #4b3c65;
-  --sheet-b-token: #7660a3;
+  --bar-bg: #1c1721;
+  --text-a-bg: #251f2b;
+  --text-a-line: #432b37;
+  --text-a-token: #774658;
+  --text-a-edge: #b06c83;
+  --text-a-number: #e8adbf;
+  --text-b-bg: #251f2b;
+  --text-b-line: #352d54;
+  --text-b-token: #5a4a90;
+  --text-b-edge: #8573bd;
+  --text-b-number: #c9b9f0;
 }
 
 /* A subset of Noto Serif SC with only the interface's headings, so they look
@@ -745,13 +763,13 @@ button:focus-visible {
 
 .nav-button {
   color: var(--ink);
-  background: var(--hover-bg);
+  background: var(--pressed-bg);
   font-weight: 600;
 }
 
 .nav-button:hover,
 .nav-button[aria-expanded="true"] {
-  background: var(--pressed-bg);
+  background: color-mix(in srgb, var(--pressed-bg) 88%, var(--ink));
 }
 
 :is(.text-button, .nav-button):disabled {
@@ -909,20 +927,26 @@ button:focus-visible {
 
 .pane-a,
 .static-text-left {
-  --side-bg: var(--sheet-a-bg);
-  --side-ink: var(--sheet-a-ink);
+  --side-heading-bg: var(--sheet-a-bg);
+  --side-heading-ink: var(--sheet-a-ink);
   --side-dot: var(--sheet-a-dot);
-  --side-line: var(--sheet-a-line);
-  --side-token: var(--sheet-a-token);
+  --side-bg: var(--text-a-bg);
+  --side-line: var(--text-a-line);
+  --side-token: var(--text-a-token);
+  --side-edge: var(--text-a-edge);
+  --side-number: var(--text-a-number);
 }
 
 .pane-b,
 .static-text-right {
-  --side-bg: var(--sheet-b-bg);
-  --side-ink: var(--sheet-b-ink);
+  --side-heading-bg: var(--sheet-b-bg);
+  --side-heading-ink: var(--sheet-b-ink);
   --side-dot: var(--sheet-b-dot);
-  --side-line: var(--sheet-b-line);
-  --side-token: var(--sheet-b-token);
+  --side-bg: var(--text-b-bg);
+  --side-line: var(--text-b-line);
+  --side-token: var(--text-b-token);
+  --side-edge: var(--text-b-edge);
+  --side-number: var(--text-b-number);
 }
 
 .pane {
@@ -931,11 +955,13 @@ button:focus-visible {
   min-height: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  color: var(--side-ink);
+  color: var(--ink);
   background: var(--side-bg);
 }
 
 .pane-heading {
+  color: var(--side-heading-ink);
+  background: var(--side-heading-bg);
   height: 52px;
   padding: 0 12px 0 20px;
   display: flex;
@@ -976,7 +1002,7 @@ button:focus-visible {
 
 .pane .text-button:hover:enabled {
   color: inherit;
-  background: var(--side-line);
+  background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
 .pane :focus-visible {
@@ -1090,9 +1116,22 @@ button:focus-visible {
   background: var(--side-line);
 }
 
+.pane .cm-editor .cm-lineNumbers .cm-line-changed,
+.pane .cm-editor .cm-lineNumbers .cm-spacer-fill-changed,
+.static-text .cm-line-changed .static-number {
+  color: var(--side-number);
+  box-shadow: inset 3px 0 var(--side-edge);
+}
+
 .cm-token-changed {
   border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   background: var(--side-token);
+}
+
+.pane-b .pane-editor {
+  box-shadow: inset 1px 0 var(--rule);
 }
 
 /* Lines that only the other side has */
@@ -1111,7 +1150,7 @@ button:focus-visible {
 @keyframes line-flash {
   0%,
   50% {
-    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--side-dot) 45%, transparent);
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--side-edge) 55%, transparent);
   }
 }
 
@@ -1182,7 +1221,7 @@ button:focus-visible {
   width: 50%;
   padding-top: 6px;
   overflow: hidden;
-  color: var(--side-ink);
+  color: var(--ink);
 }
 
 .static-text-right {
