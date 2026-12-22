@@ -670,6 +670,12 @@ button:focus-visible {
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.04em;
+  /* The font draws its glyphs below the middle of the line. */
+  translate: 0 -0.06em;
+}
+
+:lang(en) .wordmark {
+  translate: 0 -0.035em;
 }
 
 .brand-text {
@@ -920,7 +926,7 @@ button:focus-visible {
   position: absolute;
   top: calc(100% + 8px);
   right: 20px;
-  min-width: 156px;
+  min-width: 196px;
   padding: 6px;
   border: 1px solid var(--rule);
   border-radius: 14px;
@@ -1455,6 +1461,7 @@ button:focus-visible {
   :lang(en) .wordmark {
     align-self: end;
     font-size: 18px;
+    translate: none;
   }
 
   :lang(en) .brand-text {
