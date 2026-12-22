@@ -20,52 +20,52 @@
 
 :root {
   color-scheme: light;
-  --background: #f8f8f7;
-  --foreground: #25282b;
-  --card: #f8f8f7;
-  --card-foreground: #25282b;
-  --popover: #f8f8f7;
-  --popover-foreground: #25282b;
-  --primary: #55478f;
-  --primary-foreground: #f8f8f7;
-  --secondary: #eeeeed;
-  --secondary-foreground: #25282b;
-  --muted: #eeeeed;
-  --muted-foreground: #61666a;
-  --accent: #eeeeed;
-  --accent-foreground: #25282b;
+  --background: #f5edf1;
+  --foreground: #2e2438;
+  --card: #fdfafc;
+  --card-foreground: #2e2438;
+  --popover: #fdfafc;
+  --popover-foreground: #2e2438;
+  --primary: #483a5b;
+  --primary-foreground: #fbf5f9;
+  --secondary: #f7f0f4;
+  --secondary-foreground: #2e2438;
+  --muted: #f7f0f4;
+  --muted-foreground: #675870;
+  --accent: #f7f0f4;
+  --accent-foreground: #2e2438;
   --destructive: #a63d3d;
-  --border: #d8d9d8;
-  --input: #d8d9d8;
-  --ring: #55478f;
+  --border: #dfcfd9;
+  --input: #dfcfd9;
+  --ring: #483a5b;
 
-  --paper: #f8f8f7;
-  --paper-sunk: #eeeeed;
-  --ink: #25282b;
-  --ink-inverse: #f8f8f7;
-  --rule: #d8d9d8;
-  --rule-soft: #e5e5e4;
-  --text-body: #25282b;
-  --text-muted: #61666a;
-  --text-faint: #7c8184;
-  --text-placeholder: #a5a8aa;
-  --hover-bg: #ebebea;
-  --pressed-bg: #e1e1e0;
-  --shadow-color: rgb(45 36 58 / 9%);
-  --removed-text: #8b4a5f;
-  --removed-line-bg: #efe2e6;
-  --removed-edge: #b98292;
-  --removed-token-bg: #d9c1c8;
-  --removed-token-text: #25282b;
-  --added-text: #55478f;
-  --added-line-bg: #e4dff4;
-  --added-edge: #8d80c2;
-  --added-token-bg: #c5bede;
-  --added-token-text: #25282b;
-  --stripe-a: #f8f8f7;
-  --stripe-b: #eeeeed;
-  --fold-bg: #eeeeed;
-  --fold-hover-bg: #ebebea;
+  --paper: #fdfafc;
+  --paper-sunk: #f7f0f4;
+  --ink: #2e2438;
+  --ink-inverse: #fdfafc;
+  --rule: #dfcfd9;
+  --rule-soft: #eadee5;
+  --text-body: #2e2438;
+  --text-muted: #675870;
+  --text-faint: #7c6c86;
+  --text-placeholder: #ab9cb3;
+  --hover-bg: #eddfe7;
+  --pressed-bg: #e4d3dd;
+  --shadow-color: rgb(72 40 80 / 9%);
+  --removed-text: #8f4660;
+  --removed-line-bg: #f8e2e9;
+  --removed-edge: #cd8ba0;
+  --removed-token-bg: #ecbccb;
+  --removed-token-text: #2e2438;
+  --added-text: #5b478f;
+  --added-line-bg: #e8e2f7;
+  --added-edge: #9482c8;
+  --added-token-bg: #c9beea;
+  --added-token-text: #2e2438;
+  --stripe-a: #fdfafc;
+  --stripe-b: #f7f0f4;
+  --fold-bg: #f7f0f4;
+  --fold-hover-bg: #eddfe7;
   --chart-1: #f54900;
   --chart-2: #009689;
   --chart-3: #104e64;
@@ -73,153 +73,153 @@
   --chart-5: #fe9a00;
   --radius: 0.625rem;
   --font-heading: "Shoubian Serif", var(--font-serif);
-  --sidebar: #eeeeed;
-  --sidebar-foreground: #25282b;
-  --sidebar-primary: #55478f;
-  --sidebar-primary-foreground: #f8f8f7;
-  --sidebar-accent: #eeeeed;
-  --sidebar-accent-foreground: #25282b;
-  --sidebar-border: #d8d9d8;
-  --sidebar-ring: #7c8184;
-  --brand: #55478f;
-  --brand-text: #f8f8f7;
-  --removed-dot: #8b4a5f;
-  --added-dot: #55478f;
+  --sidebar: #f7f0f4;
+  --sidebar-foreground: #2e2438;
+  --sidebar-primary: #483a5b;
+  --sidebar-primary-foreground: #fbf5f9;
+  --sidebar-accent: #f7f0f4;
+  --sidebar-accent-foreground: #2e2438;
+  --sidebar-border: #dfcfd9;
+  --sidebar-ring: #7c6c86;
+  --brand: #483a5b;
+  --brand-text: #fbf5f9;
+  --removed-dot: #b35c78;
+  --added-dot: #6d57a8;
   --logo-tile: #483a5b;
-  --logo-left: #e3d5d9;
-  --logo-right: #c2b8ef;
-  --logo-dot: #dcaab8;
-  --sheet-a-bg: #e3d5d9;
+  --logo-left: #e6d3da;
+  --logo-right: #c9b9ee;
+  --logo-dot: #e8adbf;
+  --sheet-a-bg: #e6d3da;
   --sheet-a-ink: #40272f;
-  --sheet-a-dot: #8b4a5f;
+  --sheet-a-dot: #9c4c67;
   --sheet-b-bg: #483a5b;
   --sheet-b-ink: #f4f0f8;
-  --sheet-b-dot: #c2b8ef;
+  --sheet-b-dot: #c9b9ee;
 }
 
 /* Dark colors follow the system unless the visitor picked a theme. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --background: #1b1e20;
-    --foreground: #e6e8e7;
-    --card: #1b1e20;
-    --card-foreground: #e6e8e7;
-    --popover: #1b1e20;
-    --popover-foreground: #e6e8e7;
-    --primary: #c2b8ef;
-    --primary-foreground: #1b1e20;
-    --secondary: #222628;
-    --secondary-foreground: #e6e8e7;
-    --muted: #222628;
-    --muted-foreground: #a2a9ab;
-    --accent: #222628;
-    --accent-foreground: #e6e8e7;
+    --background: #1c1721;
+    --foreground: #ece4ee;
+    --card: #251f2b;
+    --card-foreground: #ece4ee;
+    --popover: #251f2b;
+    --popover-foreground: #ece4ee;
+    --primary: #d3bfe8;
+    --primary-foreground: #251c2e;
+    --secondary: #2a2331;
+    --secondary-foreground: #ece4ee;
+    --muted: #2a2331;
+    --muted-foreground: #b3a5b9;
+    --accent: #2a2331;
+    --accent-foreground: #ece4ee;
     --destructive: #e89a94;
-    --border: #363c3f;
-    --input: #363c3f;
-    --ring: #c2b8ef;
+    --border: #3f3548;
+    --input: #3f3548;
+    --ring: #d3bfe8;
 
-    --paper: #1b1e20;
-    --paper-sunk: #222628;
-    --ink: #e6e8e7;
-    --ink-inverse: #1b1e20;
-    --rule: #363c3f;
-    --rule-soft: #2b3033;
-    --text-body: #e6e8e7;
-    --text-muted: #a2a9ab;
-    --text-faint: #7e8688;
-    --text-placeholder: #596164;
-    --hover-bg: #282d2f;
-    --pressed-bg: #33393c;
+    --paper: #251f2b;
+    --paper-sunk: #2a2331;
+    --ink: #ece4ee;
+    --ink-inverse: #251f2b;
+    --rule: #3f3548;
+    --rule-soft: #32293a;
+    --text-body: #ece4ee;
+    --text-muted: #b3a5b9;
+    --text-faint: #91829a;
+    --text-placeholder: #67596f;
+    --hover-bg: #352c3d;
+    --pressed-bg: #43384d;
     --shadow-color: rgb(0 0 0 / 35%);
-    --removed-text: #dcaab8;
-    --removed-line-bg: #3d2c33;
-    --removed-edge: #a87786;
-    --removed-token-bg: #604850;
-    --removed-token-text: #e6e8e7;
-    --added-text: #c2b8ef;
-    --added-line-bg: #332e58;
-    --added-edge: #8578bd;
-    --added-token-bg: #534c79;
-    --added-token-text: #e6e8e7;
-    --stripe-a: #1b1e20;
-    --stripe-b: #222628;
-    --fold-bg: #222628;
-    --fold-hover-bg: #282d2f;
-    --brand: #c2b8ef;
-    --brand-text: #1b1e20;
-    --removed-dot: #dcaab8;
-    --added-dot: #c2b8ef;
-    --logo-tile: #5a4972;
-    --sheet-a-bg: #46363c;
-    --sheet-a-ink: #f0dfe4;
-    --sheet-a-dot: #dcaab8;
-    --sheet-b-bg: #5a4972;
-    --sheet-b-ink: #f4f0f8;
-    --sheet-b-dot: #c2b8ef;
+    --removed-text: #e8adbf;
+    --removed-line-bg: #432b37;
+    --removed-edge: #b06c83;
+    --removed-token-bg: #774658;
+    --removed-token-text: #ece4ee;
+    --added-text: #c9b9f0;
+    --added-line-bg: #352d54;
+    --added-edge: #8573bd;
+    --added-token-bg: #5a4a90;
+    --added-token-text: #ece4ee;
+    --stripe-a: #251f2b;
+    --stripe-b: #2a2331;
+    --fold-bg: #2a2331;
+    --fold-hover-bg: #352c3d;
+    --brand: #d3bfe8;
+    --brand-text: #251c2e;
+    --removed-dot: #d98aa3;
+    --added-dot: #a893de;
+    --logo-tile: #67527f;
+    --sheet-a-bg: #4b3540;
+    --sheet-a-ink: #f2e0e6;
+    --sheet-a-dot: #e8adbf;
+    --sheet-b-bg: #3a2d4c;
+    --sheet-b-ink: #f1eaf8;
+    --sheet-b-dot: #c9b9f0;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #1b1e20;
-  --foreground: #e6e8e7;
-  --card: #1b1e20;
-  --card-foreground: #e6e8e7;
-  --popover: #1b1e20;
-  --popover-foreground: #e6e8e7;
-  --primary: #c2b8ef;
-  --primary-foreground: #1b1e20;
-  --secondary: #222628;
-  --secondary-foreground: #e6e8e7;
-  --muted: #222628;
-  --muted-foreground: #a2a9ab;
-  --accent: #222628;
-  --accent-foreground: #e6e8e7;
+  --background: #1c1721;
+  --foreground: #ece4ee;
+  --card: #251f2b;
+  --card-foreground: #ece4ee;
+  --popover: #251f2b;
+  --popover-foreground: #ece4ee;
+  --primary: #d3bfe8;
+  --primary-foreground: #251c2e;
+  --secondary: #2a2331;
+  --secondary-foreground: #ece4ee;
+  --muted: #2a2331;
+  --muted-foreground: #b3a5b9;
+  --accent: #2a2331;
+  --accent-foreground: #ece4ee;
   --destructive: #e89a94;
-  --border: #363c3f;
-  --input: #363c3f;
-  --ring: #c2b8ef;
+  --border: #3f3548;
+  --input: #3f3548;
+  --ring: #d3bfe8;
 
-  --paper: #1b1e20;
-  --paper-sunk: #222628;
-  --ink: #e6e8e7;
-  --ink-inverse: #1b1e20;
-  --rule: #363c3f;
-  --rule-soft: #2b3033;
-  --text-body: #e6e8e7;
-  --text-muted: #a2a9ab;
-  --text-faint: #7e8688;
-  --text-placeholder: #596164;
-  --hover-bg: #282d2f;
-  --pressed-bg: #33393c;
+  --paper: #251f2b;
+  --paper-sunk: #2a2331;
+  --ink: #ece4ee;
+  --ink-inverse: #251f2b;
+  --rule: #3f3548;
+  --rule-soft: #32293a;
+  --text-body: #ece4ee;
+  --text-muted: #b3a5b9;
+  --text-faint: #91829a;
+  --text-placeholder: #67596f;
+  --hover-bg: #352c3d;
+  --pressed-bg: #43384d;
   --shadow-color: rgb(0 0 0 / 35%);
-  --removed-text: #dcaab8;
-  --removed-line-bg: #3d2c33;
-  --removed-edge: #a87786;
-  --removed-token-bg: #604850;
-  --removed-token-text: #e6e8e7;
-  --added-text: #c2b8ef;
-  --added-line-bg: #332e58;
-  --added-edge: #8578bd;
-  --added-token-bg: #534c79;
-  --added-token-text: #e6e8e7;
-  --stripe-a: #1b1e20;
-  --stripe-b: #222628;
-  --fold-bg: #222628;
-  --fold-hover-bg: #282d2f;
-  --brand: #c2b8ef;
-  --brand-text: #1b1e20;
-  --removed-dot: #dcaab8;
-  --added-dot: #c2b8ef;
-  --logo-tile: #5a4972;
-  --sheet-a-bg: #46363c;
-  --sheet-a-ink: #f0dfe4;
-  --sheet-a-dot: #dcaab8;
-  --sheet-b-bg: #5a4972;
-  --sheet-b-ink: #f4f0f8;
-  --sheet-b-dot: #c2b8ef;
+  --removed-text: #e8adbf;
+  --removed-line-bg: #432b37;
+  --removed-edge: #b06c83;
+  --removed-token-bg: #774658;
+  --removed-token-text: #ece4ee;
+  --added-text: #c9b9f0;
+  --added-line-bg: #352d54;
+  --added-edge: #8573bd;
+  --added-token-bg: #5a4a90;
+  --added-token-text: #ece4ee;
+  --stripe-a: #251f2b;
+  --stripe-b: #2a2331;
+  --fold-bg: #2a2331;
+  --fold-hover-bg: #352c3d;
+  --brand: #d3bfe8;
+  --brand-text: #251c2e;
+  --removed-dot: #d98aa3;
+  --added-dot: #a893de;
+  --logo-tile: #67527f;
+  --sheet-a-bg: #4b3540;
+  --sheet-a-ink: #f2e0e6;
+  --sheet-a-dot: #e8adbf;
+  --sheet-b-bg: #3a2d4c;
+  --sheet-b-ink: #f1eaf8;
+  --sheet-b-dot: #c9b9f0;
 }
 
 /* A subset of Noto Serif SC with only the interface's headings, so they look
@@ -617,6 +617,38 @@ textarea:focus-visible {
   flex-direction: column;
 }
 
+/* Stage: Text A's pink and Text B's purple run edge to edge behind the header
+   and the editors. The footer repeats them. */
+
+.stage,
+.colophon {
+  background: linear-gradient(90deg, var(--sheet-a-bg) 50%, var(--sheet-b-bg) 50%);
+}
+
+.stage {
+  color: var(--sheet-a-ink);
+}
+
+.stage :focus-visible {
+  outline-color: currentColor;
+}
+
+/* Everything on the stage is a shade of its side's own ink. */
+.stage .icon-button {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.stage .icon-button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  opacity: 1;
+}
+
+.stage .icon-button:disabled {
+  background: transparent;
+  opacity: 0.35;
+}
+
 /* Masthead */
 
 .masthead {
@@ -633,7 +665,6 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 11px;
-  color: var(--ink);
   font-family: var(--font-heading);
   font-size: 21px;
   font-weight: 600;
@@ -664,6 +695,8 @@ textarea:focus-visible {
 }
 
 .masthead-actions {
+  color: var(--sheet-b-ink);
+  margin-right: -7px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -680,7 +713,8 @@ textarea:focus-visible {
   padding: 0 9px;
   border: 0;
   border-radius: 999px;
-  color: var(--text-muted);
+  color: inherit;
+  opacity: 0.8;
   background: transparent;
   font-size: 12.5px;
   font-weight: 600;
@@ -688,12 +722,12 @@ textarea:focus-visible {
 }
 
 .language-switch button:hover {
-  color: var(--ink);
+  opacity: 1;
 }
 
 .language-switch button[aria-pressed="true"] {
-  color: var(--ink);
-  background: var(--pressed-bg);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  opacity: 1;
 }
 
 .icon-button {
@@ -736,14 +770,15 @@ textarea:focus-visible {
 }
 
 .intro {
-  padding: 20px 0 18px;
+  width: min(1440px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 16px 0 14px;
 }
 
 .intro h1 {
   margin: 0;
-  color: var(--ink);
   font-family: var(--font-heading);
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -752,76 +787,41 @@ textarea:focus-visible {
 
 .sheets {
   position: relative;
+  width: min(1440px, calc(100% - 64px));
+  margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  background: var(--paper);
-  box-shadow: 0 1px 2px var(--shadow-color), 0 24px 48px -28px var(--shadow-color), 0 6px 16px -10px var(--shadow-color);
 }
 
 .sheet {
   min-width: 0;
 }
 
-.sheet:first-child,
-.sheet:first-child textarea {
-  border-top-left-radius: 15px;
-  border-bottom-left-radius: 15px;
-}
-
-.sheet-after,
-.sheet-after textarea {
-  border-top-right-radius: 15px;
-  border-bottom-right-radius: 15px;
-}
-
-.sheet-before {
-  color: var(--sheet-a-ink);
-  background: var(--sheet-a-bg);
-}
-
 .sheet-after {
   color: var(--sheet-b-ink);
-  background: var(--sheet-b-bg);
 }
 
-.sheet.is-drop-target {
-  box-shadow: inset 0 0 0 4px currentColor;
-}
-
-/* Everything on a sheet is a shade of the sheet's own ink. */
-.sheet .icon-button {
-  color: inherit;
-  opacity: 0.8;
-}
-
-.sheet .icon-button:hover {
-  background: color-mix(in srgb, currentColor 12%, transparent);
-  opacity: 1;
-}
-
-.sheet .icon-button:disabled {
-  background: transparent;
-  opacity: 0.35;
-}
-
-.sheet :focus-visible {
-  outline-color: currentColor;
+.sheet.is-drop-target textarea {
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
 .sheet-heading {
   min-height: 52px;
-  padding: 0 12px 0 24px;
+  padding: 0;
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  transition: border-color 140ms ease;
+}
+
+.sheet:focus-within .sheet-heading {
+  border-color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
 .sheet-before .sheet-heading {
-  padding-right: 26px;
+  padding-right: 28px;
 }
 
 .sheet-after .sheet-heading {
@@ -865,6 +865,11 @@ textarea:focus-visible {
   gap: 2px;
 }
 
+/* Lines the last icon, not its button, up with the edge. */
+.sheet-after .sheet-actions {
+  margin-right: -7px;
+}
+
 .sheet textarea {
   display: block;
   resize: vertical;
@@ -873,10 +878,9 @@ textarea:focus-visible {
   min-height: 160px;
   max-height: max(320px, calc(100vh - 140px));
   box-sizing: border-box;
-  padding: 20px 24px;
+  padding: 20px 28px 24px 0;
   border: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+  border-radius: 0;
   outline: 0;
   color: inherit;
   background: transparent;
@@ -889,6 +893,7 @@ textarea:focus-visible {
 }
 
 .sheet-after textarea {
+  padding-right: 0;
   padding-left: 32px;
 }
 
@@ -899,11 +904,6 @@ textarea:focus-visible {
 
 .sheet textarea:focus-visible {
   outline: 0;
-}
-
-/* The whole card marks the focus, so the text never changes background. */
-.sheets:has(textarea:focus-visible) {
-  border-color: var(--brand);
 }
 
 .swap-button {
@@ -939,7 +939,7 @@ textarea:focus-visible {
 }
 
 .compare-options {
-  margin-top: 16px;
+  margin-top: 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1490,22 +1490,27 @@ textarea:focus-visible {
 /* Footer */
 
 .colophon {
-  width: min(1440px, calc(100% - 64px));
-  margin: 32px auto 0;
-  padding: 20px 0 32px;
-  border-top: 1px solid var(--rule-soft);
-  color: var(--text-faint);
+  margin-top: 48px;
+  color: var(--sheet-a-ink);
   font-size: 12.5px;
 }
 
 .colophon p {
-  margin: 0;
+  width: min(1440px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 26px 0;
 }
 
 @media (max-width: 760px) {
-  .masthead,
-  .page,
+  .stage,
   .colophon {
+    background: var(--sheet-a-bg);
+  }
+
+  .masthead,
+  .intro,
+  .page,
+  .colophon p {
     width: calc(100% - 32px);
   }
 
@@ -1513,37 +1518,36 @@ textarea:focus-visible {
     min-height: 56px;
   }
 
+  .masthead-actions {
+    color: inherit;
+  }
+
   .intro {
     padding: 12px 0 14px;
   }
 
   .intro h1 {
-    font-size: 24px;
+    font-size: 26px;
   }
 
   .sheets {
+    width: 100%;
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sheet:first-child,
-  .sheet:first-child textarea {
-    border-radius: 15px 15px 0 0;
-  }
-
-  .sheet:first-child textarea {
-    border-radius: 0;
-  }
-
-  .sheet-after,
-  .sheet-after textarea {
-    border-radius: 0 0 15px 15px;
+  .sheet-after {
+    background: var(--sheet-b-bg);
   }
 
   .sheet-heading,
   .sheet-before .sheet-heading,
   .sheet-after .sheet-heading {
     padding-left: 16px;
-    padding-right: 6px;
+    padding-right: 16px;
+  }
+
+  .sheet-actions {
+    margin-right: -7px;
   }
 
   .sheet textarea,

@@ -1157,46 +1157,46 @@ export default function Home() {
         if (carriesFiles(event)) event.preventDefault();
       }}
     >
-      <header className="masthead">
-        <div className="wordmark" lang="zh-CN">
-          <LogoMark />
-          手边
-        </div>
-        <div className="masthead-actions">
-          <div className="language-switch" role="group" aria-label={t.languageLabel}>
+      <div className="stage">
+        <header className="masthead">
+          <div className="wordmark" lang="zh-CN">
+            <LogoMark />
+            手边
+          </div>
+          <div className="masthead-actions">
+            <div className="language-switch" role="group" aria-label={t.languageLabel}>
+              <button
+                type="button"
+                disabled={!hydrated}
+                aria-pressed={locale === "en"}
+                onClick={() => selectLanguage("en")}
+                lang="en"
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                disabled={!hydrated}
+                aria-pressed={locale === "zh-CN"}
+                onClick={() => selectLanguage("zh-CN")}
+                lang="zh-CN"
+              >
+                中文
+              </button>
+            </div>
             <button
               type="button"
               disabled={!hydrated}
-              aria-pressed={locale === "en"}
-              onClick={() => selectLanguage("en")}
-              lang="en"
+              className="icon-button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? t.switchToLight : t.switchToDark}
+              title={theme === "dark" ? t.switchToLight : t.switchToDark}
             >
-              EN
-            </button>
-            <button
-              type="button"
-              disabled={!hydrated}
-              aria-pressed={locale === "zh-CN"}
-              onClick={() => selectLanguage("zh-CN")}
-              lang="zh-CN"
-            >
-              中文
+              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
             </button>
           </div>
-          <button
-            type="button"
-            disabled={!hydrated}
-            className="icon-button"
-            onClick={toggleTheme}
-            aria-label={theme === "dark" ? t.switchToLight : t.switchToDark}
-            title={theme === "dark" ? t.switchToLight : t.switchToDark}
-          >
-            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-        </div>
-      </header>
+        </header>
 
-      <div className="page">
         <div className="intro">
           <h1>{t.headline}</h1>
         </div>
@@ -1315,53 +1315,56 @@ export default function Home() {
             </article>
           </div>
 
-          <div className="compare-options">
-            <div className="option-group">
-              <span className="option-label" id="whitespace-label">
-                {t.whitespace}
-              </span>
-              <div className="segmented" role="group" aria-labelledby="whitespace-label">
-                {WHITESPACE_MODES.map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    disabled={!hydrated}
-                    aria-pressed={whitespace === mode}
-                    title={whitespaceOptions[mode].title}
-                    onClick={() => setWhitespace(mode)}
-                  >
-                    {whitespaceOptions[mode].label}
-                  </button>
-                ))}
-              </div>
-              <ToggleButton
-                label={t.ignoreCase}
-                title={t.ignoreCaseTitle}
-                pressed={ignoreCase}
-                disabled={!hydrated}
-                onClick={() => setIgnoreCase(!ignoreCase)}
-              />
-            </div>
-            <div className="option-group">
-              <ToggleButton
-                label={t.keepText}
-                title={t.keepTextTitle}
-                pressed={keepText}
-                disabled={!hydrated}
-                onClick={toggleKeepText}
-              />
-              <button
-                type="button"
-                disabled={!hydrated}
-                className="text-button"
-                onClick={clearTexts}
-              >
-                <RotateCcw size={14} aria-hidden="true" />
-                {t.startOver}
-              </button>
-            </div>
-          </div>
         </section>
+      </div>
+
+      <div className="page">
+        <div className="compare-options">
+          <div className="option-group">
+            <span className="option-label" id="whitespace-label">
+              {t.whitespace}
+            </span>
+            <div className="segmented" role="group" aria-labelledby="whitespace-label">
+              {WHITESPACE_MODES.map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  disabled={!hydrated}
+                  aria-pressed={whitespace === mode}
+                  title={whitespaceOptions[mode].title}
+                  onClick={() => setWhitespace(mode)}
+                >
+                  {whitespaceOptions[mode].label}
+                </button>
+              ))}
+            </div>
+            <ToggleButton
+              label={t.ignoreCase}
+              title={t.ignoreCaseTitle}
+              pressed={ignoreCase}
+              disabled={!hydrated}
+              onClick={() => setIgnoreCase(!ignoreCase)}
+            />
+          </div>
+          <div className="option-group">
+            <ToggleButton
+              label={t.keepText}
+              title={t.keepTextTitle}
+              pressed={keepText}
+              disabled={!hydrated}
+              onClick={toggleKeepText}
+            />
+            <button
+              type="button"
+              disabled={!hydrated}
+              className="text-button"
+              onClick={clearTexts}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              {t.startOver}
+            </button>
+          </div>
+        </div>
 
         <section className="changes" aria-label={t.changes} aria-busy={pending}>
           <div className="changes-heading">
