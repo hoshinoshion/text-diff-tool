@@ -2,6 +2,7 @@
 
 import {
   type DragEvent,
+  type RefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -19,7 +20,9 @@ import {
   Download,
   FolderOpen,
   LoaderCircle,
+  LockKeyhole,
   Moon,
+  Palette as PaletteIcon,
   SlidersHorizontal,
   Sun,
   Trash2,
@@ -27,9 +30,8 @@ import {
 import { toast } from "sonner";
 
 import { Toaster } from "@/components/ui/sonner";
-import { ColorPicker } from "@/app/color-picker";
 import { useInitialLocale } from "@/app/locale-provider";
-import { useInitialTheme } from "@/app/theme-provider";
+import { useInitialPalette, useInitialTheme } from "@/app/theme-provider";
 import { useDiff } from "@/app/use-diff";
 import {
   type DetailedRow,
@@ -45,6 +47,12 @@ import {
   LANGUAGE_STORAGE_KEY,
   type Locale,
 } from "@/lib/locale";
+import {
+  type Palette,
+  PALETTE_BAR_COLORS,
+  PALETTE_COOKIE_KEY,
+  PALETTES,
+} from "@/lib/palette";
 import { buildPatch } from "@/lib/patch";
 import {
   forgetSavedTexts,
@@ -113,8 +121,16 @@ const translations = {
     description:
       "Paste two texts and see exactly where they differ, line by line and word by word. Runs entirely in your browser.",
     headline: "Compare text",
-    privacy: "Stays in your browser",
+    privacy: "Processed locally",
     languageLabel: "Language",
+    colors: "Colors",
+    paletteNames: {
+      mauve: "Mauve",
+      sage: "Sage",
+      oat: "Oat",
+      mist: "Mist",
+      lavender: "Lavender",
+    } satisfies Record<Palette, string>,
     switchToDark: "Use dark theme",
     switchToLight: "Use light theme",
     workspaceLabel: "Compare texts",
@@ -185,8 +201,6 @@ const translations = {
       `${lines.toLocaleString("en")} ${lines === 1 ? "line" : "lines"} · ${characters.toLocaleString("en")} ${
         characters === 1 ? "char" : "chars"
       }`,
-    changedLines: (count: number) =>
-      `${count.toLocaleString("en")} ${count === 1 ? "line differs" : "lines differ"}`,
     showFolded: (count: number) =>
       `Show ${count.toLocaleString("en")} matching ${count === 1 ? "line" : "lines"}`,
   },
@@ -196,8 +210,16 @@ const translations = {
     description:
       "粘贴两段文本，逐行、逐词标出差异。全部在浏览器本地完成，内容不会上传。",
     headline: "文本对比",
-    privacy: "文本不会上传",
+    privacy: "文本仅在本地处理",
     languageLabel: "语言",
+    colors: "配色",
+    paletteNames: {
+      mauve: "藕紫",
+      sage: "鼠尾草",
+      oat: "燕麦",
+      mist: "雾蓝",
+      lavender: "灰紫",
+    } satisfies Record<Palette, string>,
     switchToDark: "切换到深色",
     switchToLight: "切换到浅色",
     workspaceLabel: "文本对比",
@@ -279,7 +301,6 @@ const translations = {
     clipboardPermission: "浏览器未允许访问剪贴板，请手动选中文本复制。",
     textCount: (lines: number, characters: number) =>
       `${lines} 行 · ${characters} 字`,
-    changedLines: (count: number) => `${count} 行不同`,
     showFolded: (count: number) => `展开 ${count} 行相同内容`,
   },
 } satisfies Record<Locale, Record<string, unknown>>;
@@ -335,6 +356,18 @@ function subscribeToTheme(onStoreChange: () => void) {
   };
 }
 
+/** Shows a color theme and remembers it for the next visit. */
+function applyPalette(palette: Palette) {
+  document.documentElement.dataset.palette = palette;
+  document.cookie = `${PALETTE_COOKIE_KEY}=${palette}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  const { light, dark } = PALETTE_BAR_COLORS[palette];
+  document
+    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+    .forEach((meta) => {
+      meta.content = meta.media.includes("dark") ? dark : light;
+    });
+}
+
 function isCompactScreen() {
   return window.matchMedia(COMPACT_SCREEN_QUERY).matches;
 }
@@ -358,6 +391,35 @@ function useHydrated() {
     () => true,
     () => false,
   );
+}
+
+/** Closes a panel on Escape or a press outside it and its button. */
+function useDismiss(
+  open: boolean,
+  setOpen: (open: boolean) => void,
+  panel: RefObject<HTMLElement | null>,
+  button: RefObject<HTMLElement | null>,
+) {
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) return;
+      if (panel.current?.contains(event.target)) return;
+      if (button.current?.contains(event.target)) return;
+      setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open, setOpen, panel, button]);
 }
 
 /** Two cupped hands holding a ball. Same drawing as public/favicon.svg. */
@@ -538,10 +600,14 @@ export default function Home() {
   const [wrapLines, setWrapLines] = useState(true);
   const [foldMatching, setFoldMatching] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [palette, setPalette] = useState(useInitialPalette());
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [copied, setCopied] = useState<"left" | "right" | "patch" | null>(null);
   const copiedTimer = useRef<number | undefined>(undefined);
   const optionsPanel = useRef<HTMLDivElement>(null);
   const optionsButton = useRef<HTMLButtonElement>(null);
+  const palettePanel = useRef<HTMLDivElement>(null);
+  const paletteButton = useRef<HTMLButtonElement>(null);
   const leftHost = useRef<HTMLDivElement>(null);
   const rightHost = useRef<HTMLDivElement>(null);
   const compareView = useRef<CompareView | null>(null);
@@ -641,26 +707,8 @@ export default function Home() {
     );
   }, [editorsReady, pending, markedRows, leftText, rightText, foldMatching]);
 
-  useEffect(() => {
-    if (!optionsOpen) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (!(event.target instanceof Node)) return;
-      if (optionsPanel.current?.contains(event.target)) return;
-      if (optionsButton.current?.contains(event.target)) return;
-      setOptionsOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOptionsOpen(false);
-      optionsButton.current?.focus();
-    };
-    document.addEventListener("pointerdown", closeOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [optionsOpen]);
+  useDismiss(optionsOpen, setOptionsOpen, optionsPanel, optionsButton);
+  useDismiss(paletteOpen, setPaletteOpen, palettePanel, paletteButton);
 
   useEffect(() => {
     if (!keepText) return;
@@ -714,6 +762,11 @@ export default function Home() {
     document.documentElement.dataset.theme = nextTheme;
     document.cookie = `${THEME_COOKIE_KEY}=${nextTheme}; Path=/; Max-Age=31536000; SameSite=Lax`;
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  };
+
+  const selectPalette = (nextPalette: Palette) => {
+    setPalette(nextPalette);
+    applyPalette(nextPalette);
   };
 
   const toggleKeepText = () => {
@@ -970,16 +1023,20 @@ export default function Home() {
     );
   } else {
     status = (
-      <>
-        <span className="status-main">
-          {currentChange === null
-            ? t.changeCount(differenceCount)
-            : t.changePosition(currentChange + 1, differenceCount)}
-        </span>
-        <span className="status-detail">{t.changedLines(changedRows)}</span>
-      </>
+      <span className="status-main">
+        {currentChange === null
+          ? t.changeCount(differenceCount)
+          : t.changePosition(currentChange + 1, differenceCount)}
+      </span>
     );
   }
+
+  const privacy = (
+    <p className="privacy">
+      <LockKeyhole size={13} aria-hidden="true" />
+      <span>{t.privacy}</span>
+    </p>
+  );
 
   const pane = (side: Side) => {
     const isLeft = side === "left";
@@ -1064,7 +1121,6 @@ export default function Home() {
           <span className="wordmark">{t.name}</span>
           <div className="brand-text">
             <h1>{t.headline}</h1>
-            <p>{t.privacy}</p>
           </div>
         </div>
         {compactScreen ? null : <div className="bar-options">{ruleOptions}</div>}
@@ -1090,6 +1146,19 @@ export default function Home() {
             </button>
           </div>
           <button
+            ref={paletteButton}
+            type="button"
+            disabled={!hydrated}
+            className="icon-button"
+            aria-label={t.colors}
+            title={t.colors}
+            aria-expanded={paletteOpen}
+            aria-controls="palette-panel"
+            onClick={() => setPaletteOpen(!paletteOpen)}
+          >
+            <PaletteIcon size={17} aria-hidden="true" />
+          </button>
+          <button
             type="button"
             disabled={!hydrated}
             className="icon-button"
@@ -1100,6 +1169,28 @@ export default function Home() {
             {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
           </button>
         </div>
+        {paletteOpen ? (
+          <div
+            ref={palettePanel}
+            id="palette-panel"
+            className="palette-panel"
+            role="group"
+            aria-label={t.colors}
+          >
+            {PALETTES.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={palette === option}
+                onClick={() => selectPalette(option)}
+              >
+                <span className="palette-swatch" data-palette={option} aria-hidden="true" />
+                {t.paletteNames[option]}
+                {palette === option ? <Check size={14} aria-hidden="true" /> : null}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </header>
 
       <div className="panes" aria-busy={pending}>
@@ -1149,6 +1240,7 @@ export default function Home() {
         <div className="status" role="status">
           {status}
         </div>
+        {privacy}
         {compactScreen ? null : (
           <div className="bar-options">
             {viewOptions}
@@ -1179,10 +1271,10 @@ export default function Home() {
             {ruleOptions}
             {viewOptions}
             <div className="panel-actions">{textActions}</div>
+            {privacy}
           </div>
         ) : null}
       </footer>
-      <ColorPicker disabled={!hydrated} />
       <Toaster position="bottom-center" offset={72} mobileOffset={72} richColors theme={theme} />
     </main>
   );

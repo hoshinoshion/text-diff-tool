@@ -2,9 +2,15 @@ import type { Metadata, Viewport } from "next";
 
 import { LocaleProvider } from "@/app/locale-provider";
 import { ThemeProvider } from "@/app/theme-provider";
-import { getRequestLocale, getRequestTheme } from "@/lib/request-locale";
+import { PALETTE_BAR_COLORS } from "@/lib/palette";
+import {
+  getRequestLocale,
+  getRequestPalette,
+  getRequestTheme,
+} from "@/lib/request-locale";
 
 import "./globals.css";
+import "./themes.css";
 
 const SITE_URL = "https://diff.hoshinoshion.com";
 
@@ -25,13 +31,16 @@ const metadataByLocale = {
   },
 };
 
-export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4eef2" },
-    { media: "(prefers-color-scheme: dark)", color: "#262029" },
-  ],
-};
+export async function generateViewport(): Promise<Viewport> {
+  const { light, dark } = PALETTE_BAR_COLORS[await getRequestPalette()];
+  return {
+    colorScheme: "light dark",
+    themeColor: [
+      { media: "(prefers-color-scheme: light)", color: light },
+      { media: "(prefers-color-scheme: dark)", color: dark },
+    ],
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -76,6 +85,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getRequestLocale();
   const theme = await getRequestTheme();
+  const palette = await getRequestPalette();
   const { title, description } = metadataByLocale[locale];
   const structuredData = {
     "@context": "https://schema.org",
@@ -91,7 +101,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang={locale} data-theme={theme ?? undefined}>
+    <html lang={locale} data-theme={theme ?? undefined} data-palette={palette}>
       <body>
         <link
           rel="preload"
@@ -107,7 +117,9 @@ export default async function RootLayout({
           }}
         />
         <LocaleProvider initialLocale={locale}>
-          <ThemeProvider initialTheme={theme}>{children}</ThemeProvider>
+          <ThemeProvider initialTheme={theme} initialPalette={palette}>
+            {children}
+          </ThemeProvider>
         </LocaleProvider>
       </body>
     </html>

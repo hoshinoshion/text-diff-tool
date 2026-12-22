@@ -46,7 +46,7 @@ This is a single-page text diff tool built on vinext, which provides the Next.js
 Both are rendered on the server so the page doesn't flicker on load:
 
 - `lib/request-locale.ts` reads the cookies and `Accept-Language`.
-- `app/layout.tsx` sets `<html lang>` and `data-theme`, then passes the initial values to the client through `app/locale-provider.tsx` and `app/theme-provider.tsx`.
+- `app/layout.tsx` sets `<html lang>` and `data-theme` and `data-palette`, then passes the initial values to the client through `app/locale-provider.tsx` and `app/theme-provider.tsx`.
 - `app/page.tsx` reads them with `useSyncExternalStore`, using the context value as the server snapshot to avoid hydration mismatches.
 
 The UI strings live in the `translations` object in `app/page.tsx`. The page title and description also appear in `metadataByLocale` in `app/layout.tsx`. Both have `en` and `zh-CN` entries, and both must stay in sync.
@@ -113,7 +113,8 @@ The name is 手边 in Chinese and At Hand in English (`name` in `translations`).
 - Light values are defined on `:root`.
 - Dark values appear twice: once inside `@media (prefers-color-scheme: dark)` for `:root:not([data-theme="light"])`, and once for `:root[data-theme="dark"]`. Update both blocks together.
 - Component rules must use tokens. A test fails if a hex color appears outside the token blocks.
-- `.pane-a` (pink) and `.pane-b` (purple) set the `--side-*` colors, and everything inside a pane uses those. Both sides are equally muted: each purple is its pink counterpart with only the OKLCH hue turned to 303, so adjust them in pairs.
+- `.pane-a` and `.pane-b` set the `--side-*` colors, and everything inside a pane uses those.
+- **Color themes.** `lib/palette.ts` lists them, the visitor's choice is in a cookie, and the server renders it as `data-palette`. The default, `mauve`, is in `app/globals.css`, and the others override the same tokens in `app/themes.css`. All sides have the same OKLCH lightness as the default pink, with other hues and as little or less chroma, because green, blue and yellow look more saturated at the same chroma. `PALETTE_BAR_COLORS` repeats each `--bar-bg`.
 - Rules for the editors start with `.pane .cm-editor`, which outranks the styles CodeMirror adds.
 - Headings and the wordmark use `--font-heading`, a self-hosted subset of Noto Serif SC in `public/fonts/`. It holds printable ASCII and only the Chinese characters that the current headings use. A heading with a new character needs a new subset (`pyftsubset` on the weight 600 instance), or that character falls back to a system font.
 - The Tailwind `dark:` variant is redefined in the same file to follow these rules.

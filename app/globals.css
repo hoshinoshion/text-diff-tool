@@ -20,12 +20,12 @@
 
 :root {
   color-scheme: light;
-  --background: #f5edf1;
-  --foreground: #2e2438;
+  --background: #f3eef3;
+  --foreground: #322332;
   --card: #fdfafc;
   --card-foreground: #2e2438;
-  --popover: #fdfafc;
-  --popover-foreground: #2e2438;
+  --popover: #fcfafc;
+  --popover-foreground: #322332;
   --primary: #483a5b;
   --primary-foreground: #fbf5f9;
   --secondary: #f7f0f4;
@@ -35,21 +35,21 @@
   --accent: #f7f0f4;
   --accent-foreground: #2e2438;
   --destructive: #a63d3d;
-  --border: #dfcfd9;
+  --border: #dcd0db;
   --input: #dfcfd9;
-  --ring: #5f5174;
+  --ring: #684f67;
 
-  --paper: #fdfafc;
-  --paper-sunk: #f7f0f4;
-  --ink: #2e2438;
+  --paper: #fcfafc;
+  --paper-sunk: #f6f0f5;
+  --ink: #322332;
   --ink-inverse: #fdfafc;
-  --rule: #dfcfd9;
+  --rule: #dcd0db;
   --rule-soft: #eadee5;
   --text-body: #2e2438;
-  --text-muted: #675870;
-  --text-faint: #8c7e94;
-  --hover-bg: #e8dee5;
-  --pressed-bg: #ded1da;
+  --text-muted: #6b576a;
+  --text-faint: #8f7d8e;
+  --hover-bg: #e6dfe6;
+  --pressed-bg: #dcd2db;
   --shadow-color: rgb(72 40 80 / 9%);
   --chart-1: #f54900;
   --chart-2: #009689;
@@ -66,35 +66,35 @@
   --sidebar-accent-foreground: #2e2438;
   --sidebar-border: #dfcfd9;
   --sidebar-ring: #7c6c86;
-  --brand: #5f5174;
-  --brand-text: #fbf7fa;
-  --logo-tile: #5f5174;
+  --brand: #684f67;
+  --brand-text: #faf7fa;
+  --logo-tile: #684f67;
   --logo-left: #e6d3da;
-  --logo-right: #cdc3dc;
+  --logo-right: #d2c1d8;
   --logo-dot: #dda9b9;
   --sheet-a-bg: #e6d3da;
   --sheet-a-ink: #40272f;
   --sheet-a-dot: #9c4c67;
-  --sheet-b-bg: #dcd6e6;
-  --sheet-b-ink: #332b40;
-  --sheet-b-dot: #77599e;
-  --bar-bg: #f4eef2;
+  --sheet-b-bg: #e2d4e1;
+  --sheet-b-ink: #3a283a;
+  --sheet-b-dot: #7f588e;
+  --bar-bg: #f3eef3;
   --sheet-a-line: #dcbfca;
   --sheet-a-token: #c98fa5;
-  --sheet-b-line: #cdc3dc;
-  --sheet-b-token: #ac97ca;
+  --sheet-b-line: #d2c1d8;
+  --sheet-b-token: #b594c3;
 }
 
 /* Dark colors follow the system unless the visitor picked a theme. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --background: #1c1721;
-    --foreground: #ece4ee;
+    --background: #1e161e;
+    --foreground: #ede4ec;
     --card: #251f2b;
     --card-foreground: #ece4ee;
-    --popover: #251f2b;
-    --popover-foreground: #ece4ee;
+    --popover: #281e27;
+    --popover-foreground: #ede4ec;
     --primary: #d3bfe8;
     --primary-foreground: #251c2e;
     --secondary: #2a2331;
@@ -104,47 +104,47 @@
     --accent: #2a2331;
     --accent-foreground: #ece4ee;
     --destructive: #e89a94;
-    --border: #3f3548;
+    --border: #433442;
     --input: #3f3548;
-    --ring: #b8a7c9;
+    --ring: #bfa6bd;
 
-    --paper: #251f2b;
-    --paper-sunk: #2a2331;
-    --ink: #ece4ee;
+    --paper: #281e27;
+    --paper-sunk: #2d222d;
+    --ink: #ede4ec;
     --ink-inverse: #251f2b;
-    --rule: #3f3548;
+    --rule: #433442;
     --rule-soft: #32293a;
     --text-body: #ece4ee;
-    --text-muted: #b3a5b9;
-    --text-faint: #7d7185;
-    --hover-bg: #383040;
-    --pressed-bg: #463c4f;
+    --text-muted: #b5a5b4;
+    --text-faint: #81707f;
+    --hover-bg: #3c2f3b;
+    --pressed-bg: #4a3b49;
     --shadow-color: rgb(0 0 0 / 35%);
-    --brand: #b8a7c9;
-    --brand-text: #241d2b;
-    --logo-tile: #67587a;
+    --brand: #bfa6bd;
+    --brand-text: #271d26;
+    --logo-tile: #6f566e;
     --sheet-a-bg: #4b3540;
     --sheet-a-ink: #f2e0e6;
     --sheet-a-dot: #e8adbf;
-    --sheet-b-bg: #40384c;
-    --sheet-b-ink: #e8e2f2;
-    --sheet-b-dot: #c9b5e7;
-    --bar-bg: #262029;
+    --sheet-b-bg: #473646;
+    --sheet-b-ink: #eee1ed;
+    --sheet-b-dot: #d0b4db;
+    --bar-bg: #272027;
     --sheet-a-line: #61424f;
     --sheet-a-token: #915c72;
-    --sheet-b-line: #524662;
-    --sheet-b-token: #776493;
+    --sheet-b-line: #57455e;
+    --sheet-b-token: #80618c;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #1c1721;
-  --foreground: #ece4ee;
+  --background: #1e161e;
+  --foreground: #ede4ec;
   --card: #251f2b;
   --card-foreground: #ece4ee;
-  --popover: #251f2b;
-  --popover-foreground: #ece4ee;
+  --popover: #281e27;
+  --popover-foreground: #ede4ec;
   --primary: #d3bfe8;
   --primary-foreground: #251c2e;
   --secondary: #2a2331;
@@ -154,36 +154,36 @@
   --accent: #2a2331;
   --accent-foreground: #ece4ee;
   --destructive: #e89a94;
-  --border: #3f3548;
+  --border: #433442;
   --input: #3f3548;
-  --ring: #b8a7c9;
+  --ring: #bfa6bd;
 
-  --paper: #251f2b;
-  --paper-sunk: #2a2331;
-  --ink: #ece4ee;
+  --paper: #281e27;
+  --paper-sunk: #2d222d;
+  --ink: #ede4ec;
   --ink-inverse: #251f2b;
-  --rule: #3f3548;
+  --rule: #433442;
   --rule-soft: #32293a;
   --text-body: #ece4ee;
-  --text-muted: #b3a5b9;
-  --text-faint: #7d7185;
-  --hover-bg: #383040;
-  --pressed-bg: #463c4f;
+  --text-muted: #b5a5b4;
+  --text-faint: #81707f;
+  --hover-bg: #3c2f3b;
+  --pressed-bg: #4a3b49;
   --shadow-color: rgb(0 0 0 / 35%);
-  --brand: #b8a7c9;
-  --brand-text: #241d2b;
-  --logo-tile: #67587a;
+  --brand: #bfa6bd;
+  --brand-text: #271d26;
+  --logo-tile: #6f566e;
   --sheet-a-bg: #4b3540;
   --sheet-a-ink: #f2e0e6;
   --sheet-a-dot: #e8adbf;
-  --sheet-b-bg: #40384c;
-  --sheet-b-ink: #e8e2f2;
-  --sheet-b-dot: #c9b5e7;
-  --bar-bg: #262029;
+  --sheet-b-bg: #473646;
+  --sheet-b-ink: #eee1ed;
+  --sheet-b-dot: #d0b4db;
+  --bar-bg: #272027;
   --sheet-a-line: #61424f;
   --sheet-a-token: #915c72;
-  --sheet-b-line: #524662;
-  --sheet-b-token: #776493;
+  --sheet-b-line: #57455e;
+  --sheet-b-token: #80618c;
 }
 
 /* A subset of Noto Serif SC with only the interface's headings, so they look
@@ -610,6 +610,7 @@ button:focus-visible {
 }
 
 .bar-bottom {
+  gap: 14px;
   min-height: 56px;
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -684,13 +685,6 @@ button:focus-visible {
   line-height: 18px;
 }
 
-.brand-text p {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-
 /* Controls */
 
 .language-switch {
@@ -760,7 +754,7 @@ button:focus-visible {
 }
 
 .nav-button:hover,
-.nav-button[aria-expanded="true"] {
+:is(.nav-button, .icon-button)[aria-expanded="true"] {
   background: var(--pressed-bg);
 }
 
@@ -869,6 +863,26 @@ button:focus-visible {
   font-weight: 600;
 }
 
+.privacy {
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.privacy svg {
+  flex: none;
+}
+
+.privacy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .change-nav {
   display: flex;
   gap: 6px;
@@ -896,6 +910,66 @@ button:focus-visible {
 
 .options-panel .option-group {
   padding: 0 10px 6px;
+}
+
+.options-panel .privacy {
+  padding: 8px 10px 2px;
+}
+
+.palette-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 20px;
+  min-width: 156px;
+  padding: 6px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  display: grid;
+  gap: 2px;
+  background: var(--bar-bg);
+  box-shadow: 0 8px 28px var(--shadow-color);
+}
+
+.palette-panel button {
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.palette-panel button:hover {
+  color: var(--ink);
+  background: var(--hover-bg);
+}
+
+.palette-panel button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--pressed-bg);
+}
+
+.palette-panel button > svg {
+  margin-left: auto;
+}
+
+.palette-swatch {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    var(--sheet-a-token) 50%,
+    var(--sheet-b-token) 50%
+  );
 }
 
 .panel-actions {
@@ -943,6 +1017,18 @@ button:focus-visible {
   grid-template-rows: auto minmax(0, 1fr);
   color: var(--side-ink);
   background: var(--side-bg);
+}
+
+/* A line where the two sides meet, for colors that are close to each other. */
+.pane-b::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: 1px;
+  background: var(--side-token);
+  opacity: 0.6;
+  pointer-events: none;
 }
 
 .pane-heading {
@@ -1002,19 +1088,21 @@ button:focus-visible {
   padding: 0 13px;
   translate: -50% 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--ink);
-  background: var(--paper);
+  color: var(--text-muted);
+  background: var(--bar-bg);
+  box-shadow: 0 2px 14px var(--shadow-color), 0 0 0 1px var(--rule);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .swap-button:hover {
+  color: var(--ink);
   background: var(--hover-bg);
 }
 
@@ -1237,6 +1325,18 @@ button:focus-visible {
   }
 }
 
+@media (max-width: 1000px) {
+  .pane-differences {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+  .pane-actions svg {
+    display: none;
+  }
+}
+
 /* Phones stack the two texts. */
 @media (max-width: 760px) {
   .bar {
@@ -1249,8 +1349,7 @@ button:focus-visible {
     min-height: 54px;
   }
 
-  .status-detail,
-  .pane-differences {
+  .bar-bottom > .privacy {
     display: none;
   }
 
@@ -1277,6 +1376,16 @@ button:focus-visible {
   .pane-b .pane-heading {
     height: 44px;
     padding: 0 4px 0 14px;
+  }
+
+  .pane-b::before {
+    inset: 0 0 auto;
+    width: auto;
+    height: 1px;
+  }
+
+  .palette-panel {
+    right: 12px;
   }
 
   /* Leaves room for the swap button on the seam. */
@@ -1360,10 +1469,6 @@ button:focus-visible {
     font-weight: 500;
     line-height: 15px;
   }
-
-  :lang(en) .brand-text p {
-    display: none;
-  }
 }
 
 @media (max-width: 400px) {
@@ -1383,8 +1488,15 @@ button:focus-visible {
     padding: 0 7px;
   }
 
-  .bar .nav-button svg,
-  .brand-text p {
+  .bar-end {
+    gap: 0;
+  }
+
+  .icon-button {
+    width: 32px;
+  }
+
+  .bar .nav-button svg {
     display: none;
   }
 

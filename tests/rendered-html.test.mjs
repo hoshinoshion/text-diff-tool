@@ -119,6 +119,14 @@ test("renders sharing metadata and structured data", async () => {
   assert.match(await renderPage(), /application\/ld\+json/);
 });
 
+test("server-renders the saved color theme", async () => {
+  const saved = await renderPage({ cookie: "text-diff-tool-palette=sage" });
+  assert.match(saved, /<html[^>]+data-palette="sage"/);
+  assert.match(saved, /<meta[^>]+name="theme-color"[^>]+content="#eff0ee"/);
+  const unknown = await renderPage({ cookie: "text-diff-tool-palette=neon" });
+  assert.match(unknown, /<html[^>]+data-palette="mauve"/);
+});
+
 test("server-renders the saved theme", async () => {
   assert.match(
     await renderPage({ cookie: "text-diff-tool-theme=dark" }),

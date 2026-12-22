@@ -4,6 +4,8 @@ import test from "node:test";
 
 const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 const editor = await readFile(new URL("../lib/compare-view.ts", import.meta.url), "utf8");
+const themes = await readFile(new URL("../app/themes.css", import.meta.url), "utf8");
+const palette = await readFile(new URL("../lib/palette.ts", import.meta.url), "utf8");
 const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 
 function cssRule(selector) {
@@ -25,8 +27,8 @@ test("holds the marks back while an input method is composing", () => {
   assert.match(editor, /addEventListener\("compositionend"/);
 });
 
-test("labels the total as changed lines and reports clipboard failures", () => {
-  assert.match(page, /t\.changedLines\(changedRows\)/);
+test("counts the differing lines on each side and reports clipboard failures", () => {
+  assert.match(page, /t\.linesDiffer\(differingLines\)/);
   assert.doesNotMatch(page, /\{changedRows\} 处变化/);
   assert.match(page, /toast\.error\(t\.copyFailure/);
 });
@@ -65,4 +67,25 @@ test("tells the sides apart by color and names them for screen readers", () => {
   assert.doesNotMatch(page, />\s*\{t\.(before|after)\}\s*</);
   assert.match(page, /names: \{ left: t\.before, right: t\.after \}/);
   assert.match(editor, /"aria-label": this\.labels\.names\[side\]/);
+});
+
+test("gives every color theme the same tokens and the matching bar color", () => {
+  const bars = [...palette.matchAll(/(\w+): \{ light: "(#\w+)", dark: "(#\w+)" \}/g)];
+  assert.equal(bars.length, 5);
+  const defaultBar = css.match(/--bar-bg: (#\w+);/)?.[1];
+  let tokens;
+  for (const [, name, light, dark] of bars) {
+    if (name === "mauve") {
+      assert.equal(light, defaultBar);
+      continue;
+    }
+    const rule = themes.match(
+      new RegExp(`:root:root\\[data-palette="${name}"\\][^{]*\\{([^}]+)\\}`),
+    )?.[1];
+    assert.ok(rule, name);
+    assert.ok(rule.includes(`--bar-bg: light-dark(${light}, ${dark});`), name);
+    const names = [...rule.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1]);
+    tokens ??= names;
+    assert.deepEqual(names, tokens);
+  }
 });
