@@ -29,6 +29,8 @@ The Worker is connected to this repository through Cloudflare Workers Builds, so
 
 A failing test therefore blocks deployment. Keep the `build`, `test` and `deploy` scripts compatible with these commands.
 
+The Worker's settings are in `wrangler.jsonc`. `vinext-cloudflare deploy` refuses to run without that file, and it also checks the source text of `vite.config.ts` for a static `cloudflare` import. Don't add a `cloudflare.config.ts`: it switches the deploy to the `cf` CLI, which rejects `--name`. Check deploy changes with `npm run deploy -- --name text-diff-tool --skip-build --dry-run`.
+
 ## Architecture
 
 This is a single-page text diff tool built on vinext, which provides the Next.js App Router API on top of Vite, and deployed to Cloudflare Workers. All diffing happens in the browser.
@@ -46,6 +48,8 @@ Both are rendered on the server so the page doesn't flicker on load:
 - `app/page.tsx` reads them with `useSyncExternalStore`, using the context value as the server snapshot to avoid hydration mismatches.
 
 The UI strings live in the `translations` object in `app/page.tsx`. The page title and description also appear in `metadataByLocale` in `app/layout.tsx`. Both have `en` and `zh-CN` entries, and both must stay in sync.
+
+`htmlLimitedBots` in `next.config.ts` keeps the title, canonical link and sharing metadata in `<head>`. Without it, vinext streams them into `<body>`.
 
 ### Diff pipeline (`lib/diff.ts`)
 
@@ -98,5 +102,6 @@ Only `sonner` remains from shadcn in `components/ui/`. It is vendored, and some 
 The tests use `node:test`.
 
 - **Loading TypeScript.** Test files load `.ts` modules through Vite's `ssrLoadModule`, because Node 22.13 can't strip types. Each such file needs its own HMR port (24679, 24680, …).
+- **Rendered page.** `tests/rendered-html.test.mjs` runs the built Worker in Node, so it replaces the `cloudflare:workers` module with an empty one. Its requests need a browser user agent, because vinext streams the metadata for clients that send none.
 - **Source-text tests.** `tests/diff-layout.test.mjs` and `tests/localization.test.mjs` assert on the source text of `app/page.tsx`, `app/layout.tsx` and `app/globals.css` with regexes. Renaming identifiers or classes they mention breaks them, so update them along with the code.
 - **Fuzz tests.** The fuzz tests in `tests/diff-engine.test.mjs` use fixed seeds, so their failures reproduce.

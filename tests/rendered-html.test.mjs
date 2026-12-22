@@ -1,5 +1,18 @@
 import assert from "node:assert/strict";
+import { register } from "node:module";
 import test from "node:test";
+
+// The built Worker imports the runtime's "cloudflare:workers" module, which
+// Node cannot load, so resolve it to an empty module.
+register(
+  `data:text/javascript,${encodeURIComponent(`
+    export async function resolve(specifier, context, nextResolve) {
+      return specifier === "cloudflare:workers"
+        ? { url: "data:text/javascript,export%20{}", shortCircuit: true }
+        : nextResolve(specifier, context);
+    }
+  `)}`,
+);
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
@@ -16,10 +29,17 @@ const ctx = {
   passThroughOnException() {},
 };
 
+const BROWSER_USER_AGENT =
+  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+
 async function requestPage(headers = {}) {
   return worker.fetch(
     new Request("http://localhost/", {
-      headers: { accept: "text/html", ...headers },
+      headers: {
+        accept: "text/html",
+        "user-agent": BROWSER_USER_AGENT,
+        ...headers,
+      },
     }),
     env,
     ctx,
@@ -27,13 +47,7 @@ async function requestPage(headers = {}) {
 }
 
 async function renderPage(headers = {}) {
-  const response = await worker.fetch(
-    new Request("http://localhost/", {
-      headers: { accept: "text/html", ...headers },
-    }),
-    env,
-    ctx,
-  );
+  const response = await requestPage(headers);
 
   assert.equal(response.status, 200);
   assert.match(
@@ -93,13 +107,16 @@ test("sends security headers that keep pasted text in the browser", async () => 
 });
 
 test("renders sharing metadata and structured data", async () => {
-  const html = await renderPage();
+  // Crawlers ignore a canonical link outside <head>, so the metadata must not
+  // be streamed into <body>.
+  const [html] = (await renderPage()).split("</head>");
 
-  assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/diff\.hoshinoshion\.com\/"/);
+  assert.match(html, /<title>/);
+  assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/diff\.hoshinoshion\.com\/?"/);
   assert.match(html, /<meta[^>]+property="og:image"[^>]+content="https:\/\/diff\.hoshinoshion\.com\/og-image\.png"/);
   assert.match(html, /<meta[^>]+name="twitter:card"[^>]+content="summary_large_image"/);
   assert.match(html, /<meta[^>]+name="theme-color"/);
-  assert.match(html, /application\/ld\+json/);
+  assert.match(await renderPage(), /application\/ld\+json/);
 });
 
 test("server-renders the saved theme", async () => {
