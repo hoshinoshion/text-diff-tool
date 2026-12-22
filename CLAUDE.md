@@ -27,6 +27,8 @@ The Worker is connected to this repository through Cloudflare Workers Builds, so
 - build command: `npm test`
 - deploy command: `npm run deploy -- --name text-diff-tool --skip-build`
 
+Pushes to other branches build a preview, and Cloudflare comments its URL on the pull request. This needs the empty `previews` block in `wrangler.jsonc`.
+
 A failing test therefore blocks deployment. Keep the `build`, `test` and `deploy` scripts compatible with these commands.
 
 The Worker's settings are in `wrangler.jsonc`. `vinext-cloudflare deploy` refuses to run without that file, and it also checks the source text of `vite.config.ts` for a static `cloudflare` import. Don't add a `cloudflare.config.ts`: it switches the deploy to the `cf` CLI, which rejects `--name`. Check deploy changes with `npm run deploy -- --name text-diff-tool --skip-build --dry-run`.
