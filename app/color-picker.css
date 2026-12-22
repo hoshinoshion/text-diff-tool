@@ -1,0 +1,101 @@
+/* Temporary: candidate colors for the right side, for comparing in the preview. */
+:root:root[data-right="mauve"] {
+  --sheet-b-bg: light-dark(#e1d4e0, #463745);
+  --sheet-b-ink: light-dark(#392939, #ede1ec);
+  --sheet-b-dot: light-dark(#835981, #d3b5d1);
+  --sheet-b-line: light-dark(#d4c1d3, #594558);
+  --sheet-b-token: light-dark(#ba94b8, #846183);
+  --brand: light-dark(#685066, #bea6bd);
+  --ring: light-dark(#685066, #bea6bd);
+  --logo-tile: light-dark(#685066, #6e576d);
+  --brand-text: light-dark(#fbf7fa, #281c27);
+  --logo-right: #d4c1d3;
+}
+
+:root:root[data-right="oat"] {
+  --sheet-b-bg: light-dark(#dfd8cf, #443b30);
+  --sheet-b-ink: light-dark(#372e22, #ebe4dc);
+  --sheet-b-dot: light-dark(#7e6546, #cfbda7);
+  --sheet-b-line: light-dark(#d1c6b9, #574a3b);
+  --sheet-b-token: light-dark(#b59e83, #806b51);
+  --brand: light-dark(#675540, #beac97);
+  --ring: light-dark(#675540, #beac97);
+  --logo-tile: light-dark(#675540, #6e5d48);
+  --brand-text: light-dark(#fbf8f4, #291e11);
+  --logo-right: #d1c6b9;
+}
+
+:root:root[data-right="sage"] {
+  --sheet-b-bg: light-dark(#d5dbd3, #383f36);
+  --sheet-b-ink: light-dark(#2b3228, #e2e7e0);
+  --sheet-b-dot: light-dark(#5d7157, #b7c5b2);
+  --sheet-b-line: light-dark(#c2cbbf, #465043);
+  --sheet-b-token: light-dark(#97a991, #64745e);
+  --brand: light-dark(#4f5e4a, #a5b5a0);
+  --ring: light-dark(#4f5e4a, #a5b5a0);
+  --logo-tile: light-dark(#4f5e4a, #566551);
+  --brand-text: light-dark(#f7f9f6, #1a2417);
+  --logo-right: #c2cbbf;
+}
+
+:root:root[data-right="mist"] {
+  --sheet-b-bg: light-dark(#d1dae1, #333e46);
+  --sheet-b-ink: light-dark(#25313a, #dee7ed);
+  --sheet-b-dot: light-dark(#4e6f84, #adc4d4);
+  --sheet-b-line: light-dark(#bccad4, #3f4f5a);
+  --sheet-b-token: light-dark(#8aa7bb, #577385);
+  --brand: light-dark(#445c6c, #9cb3c3);
+  --ring: light-dark(#445c6c, #9cb3c3);
+  --logo-tile: light-dark(#445c6c, #4c6373);
+  --brand-text: light-dark(#f5f9fc, #13222c);
+  --logo-right: #bccad4;
+}
+
+.color-picker {
+  position: fixed;
+  z-index: 5;
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  left: 50%;
+  max-width: calc(100vw - 16px);
+  padding: 5px;
+  border-radius: 14px;
+  display: flex;
+  gap: 2px;
+  background: var(--bar-bg);
+  box-shadow: 0 4px 20px var(--shadow-color), 0 0 0 1px var(--rule);
+  transform: translateX(-50%);
+}
+
+.color-picker button {
+  height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.color-picker button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--pressed-bg);
+}
+
+.color-picker i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+@media (max-width: 480px) {
+  .color-picker button {
+    padding: 0 8px;
+    gap: 5px;
+  }
+}

@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 
 import { Toaster } from "@/components/ui/sonner";
+import { ColorPicker } from "@/app/color-picker";
 import { useInitialLocale } from "@/app/locale-provider";
 import { useInitialTheme } from "@/app/theme-provider";
 import { useDiff } from "@/app/use-diff";
@@ -1181,6 +1182,7 @@ export default function Home() {
           </div>
         ) : null}
       </footer>
+      <ColorPicker />
       <Toaster position="bottom-center" offset={72} mobileOffset={72} richColors theme={theme} />
     </main>
   );
