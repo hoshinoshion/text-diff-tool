@@ -3,6 +3,10 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const layout = await readFile(new URL("../app/layout.tsx", import.meta.url), "utf8");
+const translations = await readFile(
+  new URL("../app/translations.ts", import.meta.url),
+  "utf8",
+);
 const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 const locale = await readFile(new URL("../lib/locale.ts", import.meta.url), "utf8");
 const requestLocale = await readFile(
@@ -19,8 +23,9 @@ const favicon = await readFile(
 );
 
 test("server-renders the browser or cookie language", () => {
-  assert.match(layout, /title:\s*"Diff — Compare Two Texts"/);
-  assert.match(layout, /title:\s*"Diff · 文本对比"/);
+  assert.match(translations, /title:\s*"At Hand — Compare Two Texts"/);
+  assert.match(translations, /title:\s*"手边 · 文本对比"/);
+  assert.match(layout, /const \{ title, description \} = translations\[locale\]/);
   assert.match(layout, /generateMetadata/);
   assert.match(layout, /<html lang=\{locale\} data-theme=\{theme \?\? undefined\}>/);
   assert.match(layout, /<LocaleProvider initialLocale=\{locale\}>/);
@@ -54,8 +59,7 @@ test("updates document language and metadata after a language change", () => {
   assert.match(page, /meta\[name="description"\]/);
 });
 
-test("uses the ink wordmark glyph as the favicon", () => {
-  assert.match(favicon, /fill="#1C1A16"/);
-  assert.match(favicon, /fill="#F2C3B8"/);
-  assert.match(favicon, /fill="#B6E0C6"/);
+test("shows both halves of the input screen in the favicon", () => {
+  assert.match(favicon, /fill="#E3D5D9"/);
+  assert.match(favicon, /fill="#483A5B"/);
 });

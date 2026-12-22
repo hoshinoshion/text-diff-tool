@@ -2,7 +2,6 @@
 
 import {
   type DragEvent,
-  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -10,46 +9,26 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import {
-  ArrowLeftRight,
-  Check,
-  ChevronDown,
-  ChevronsUpDown,
-  ChevronUp,
-  Copy,
-  Download,
-  FileDiff,
-  FolderOpen,
-  LoaderCircle,
-  Moon,
-  RotateCcw,
-  Sun,
-  X,
-} from "lucide-react";
 import { toast } from "sonner";
 
 import { Toaster } from "@/components/ui/sonner";
+import type { ResultView } from "@/app/diff-content";
 import { useInitialLocale } from "@/app/locale-provider";
+import { INITIAL_PROGRESS, type Progress, ResultScreen } from "@/app/result-screen";
+import { CheckboxSetting, SettingsMenu } from "@/app/settings-menu";
 import { useInitialTheme } from "@/app/theme-provider";
+import { EXAMPLE_TEXTS, translations } from "@/app/translations";
 import { useDiff } from "@/app/use-diff";
-import {
-  type DetailedRow,
-  type Segment,
-  type TextCount,
-  type WhitespaceMode,
-} from "@/lib/diff";
-import {
-  AUTO_FOLD_ROW_THRESHOLD,
-  buildDisplayItems,
-  findChangeStarts,
-  type DisplayItem,
-} from "@/lib/diff-view";
+import type { WhitespaceMode } from "@/lib/diff";
+import { AUTO_FOLD_ROW_THRESHOLD } from "@/lib/diff-view";
 import {
   isLocale,
   LANGUAGE_COOKIE_KEY,
   LANGUAGE_STORAGE_KEY,
   type Locale,
 } from "@/lib/locale";
+import { looksLikeCode } from "@/lib/looks-like-code";
+import type { Side } from "@/lib/merge";
 import { buildPatch } from "@/lib/patch";
 import {
   forgetSavedTexts,
@@ -63,203 +42,16 @@ import { THEME_COOKIE_KEY, type Theme } from "@/lib/theme";
 
 const LANGUAGE_CHANGE_EVENT = "text-diff-tool-language-change";
 const THEME_CHANGE_EVENT = "text-diff-tool-theme-change";
+const SIDES: readonly Side[] = ["left", "right"];
 const WHITESPACE_MODES: readonly WhitespaceMode[] = ["none", "amount", "all"];
 const NARROW_SCREEN_QUERY = "(max-width: 760px)";
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
-// Rendering is the slow part for huge results, so rows appear in batches.
-const RENDER_BATCH_SIZE = 1_500;
 const SAVE_DEBOUNCE_MS = 300;
-const UNDO_TOAST_ID = "undo-replaced-text";
+const UNDO_TOAST_ID = "undo";
 const UNDO_TOAST_MS = 10_000;
 const PATCH_FILE_NAME = "changes.patch";
+const NO_TEXTS: Texts = { left: "", right: "" };
 let sessionLocale: Locale | null = null;
-
-const PRESET_TEXTS: Record<Locale, Texts> = {
-  en: {
-    left: `Lemon Pound Cake
-
-Preheat the oven to 180°C.
-Beat 200 g butter with 180 g sugar until pale.
-Add 3 eggs, one at a time.
-Fold in 200 g flour and the zest of one lemon.
-Bake for 45 minutes.`,
-    right: `Lemon Pound Cake
-
-Preheat the oven to 175°C.
-Beat 200 g soft butter with 160 g sugar until pale and fluffy.
-Add 3 eggs, one at a time.
-Fold in 200 g flour, a pinch of salt and the zest of two lemons.
-Bake for 50 minutes, until a skewer comes out clean.
-Let it cool before slicing.`,
-  },
-  "zh-CN": {
-    left: `柠檬磅蛋糕
-
-烤箱预热至 180°C。
-将 200 克黄油和 180 克糖打发至颜色变浅。
-分三次加入 3 个鸡蛋。
-拌入 200 克面粉和一个柠檬的皮屑。
-烘烤 45 分钟。`,
-    right: `柠檬磅蛋糕
-
-烤箱预热至 175°C。
-将 200 克软化黄油和 160 克糖打发至蓬松发白。
-分三次加入 3 个鸡蛋。
-拌入 200 克面粉、一小撮盐和两个柠檬的皮屑。
-烘烤 50 分钟，直到竹签插入后拔出无残留。
-放凉后再切片。`,
-  },
-};
-
-const translations = {
-  en: {
-    title: "Diff — Compare Two Texts",
-    description:
-      "Paste two versions of any text and see exactly what changed, line by line and word by word. Runs entirely in your browser.",
-    headline: "Compare text",
-    privacy: "Your text never leaves this browser.",
-    languageLabel: "Language",
-    switchToDark: "Use dark theme",
-    switchToLight: "Use light theme",
-    workspaceLabel: "Compare texts",
-    before: "Text A",
-    after: "Text B",
-    beforePlaceholder: "Paste the earlier version…",
-    afterPlaceholder: "Paste the newer version…",
-    clearBefore: "Clear Text A",
-    clearAfter: "Clear Text B",
-    copyBefore: "Copy Text A",
-    copyAfter: "Copy Text B",
-    swap: "Swap Text A and Text B",
-    startOver: "Start over",
-    openBefore: "Open a file as Text A",
-    openAfter: "Open a file as Text B",
-    cleared: "Text cleared",
-    fileOpened: (name: string) => `Opened ${name}`,
-    undo: "Undo",
-    fileFailure: "Couldn’t open the file",
-    fileNotText: (name: string) => `${name} doesn’t look like a text file.`,
-    fileTooLarge: (name: string) => `${name} is larger than 5 MB.`,
-    ignoreCase: "Ignore case",
-    ignoreCaseTitle: "Treat uppercase and lowercase letters as equal",
-    keepText: "Keep text",
-    keepTextTitle:
-      "Save both texts in this browser so they survive a reload. Turning this off deletes the saved copy.",
-    keepTextFailure: "Couldn’t save the text",
-    keepTextFailureDescription:
-      "It is too large, or your browser blocks storage. It won’t be kept after a reload.",
-    copyPatch: "Copy as patch",
-    downloadPatch: "Download patch",
-    changeNavigation: "Jump between changes",
-    previousChange: "Previous change",
-    nextChange: "Next change",
-    changeCount: (count: number) =>
-      `${count.toLocaleString("en")} ${count === 1 ? "change" : "changes"}`,
-    whitespace: "Whitespace",
-    whitespaceExact: "Exact",
-    whitespaceExactTitle: "Every space and tab counts",
-    whitespaceAmount: "Ignore changes",
-    whitespaceAmountTitle:
-      "Treat runs of spaces and tabs as one and ignore trailing spaces, like git diff -b",
-    whitespaceAll: "Ignore all",
-    whitespaceAllTitle: "Leave spaces and tabs out of the comparison, like git diff -w",
-    changes: "Changes",
-    changeSummaryLabel: "Change summary",
-    changedLineKey: "Changed line",
-    changedWordsKey: "Changed words",
-    wrapLines: "Wrap lines",
-    foldUnchanged: "Hide unchanged",
-    foldUnchangedTitle: "Keep only a few lines around each change",
-    computing: "Comparing…",
-    waiting: "Nothing to compare yet",
-    waitingDescription: "Paste text into both sides to see what changed.",
-    identical: "No differences",
-    identicalDescription: "Both sides match with the current settings.",
-    copyFailure: "Couldn’t copy",
-    clipboardPermission:
-      "Your browser blocked clipboard access. Select the text and copy it by hand.",
-    textCount: (lines: number, characters: number) =>
-      `${lines.toLocaleString("en")} ${lines === 1 ? "line" : "lines"} · ${characters.toLocaleString("en")} ${
-        characters === 1 ? "char" : "chars"
-      }`,
-    changedLines: (count: number) =>
-      `${count.toLocaleString("en")} ${count === 1 ? "line differs" : "lines differ"}`,
-    showFolded: (count: number) =>
-      `Show ${count.toLocaleString("en")} unchanged ${count === 1 ? "line" : "lines"}`,
-    showMore: (count: number) =>
-      `Load more · ${count.toLocaleString("en")} ${count === 1 ? "row" : "rows"} left`,
-  },
-  "zh-CN": {
-    title: "Diff · 文本对比",
-    description:
-      "粘贴两个版本的文本，逐行、逐词标出改动。全部在浏览器本地完成，内容不会上传。",
-    headline: "文本对比",
-    privacy: "文本只在你的浏览器里处理，不会上传。",
-    languageLabel: "语言",
-    switchToDark: "切换到深色",
-    switchToLight: "切换到浅色",
-    workspaceLabel: "文本对比",
-    before: "文本 A",
-    after: "文本 B",
-    beforePlaceholder: "粘贴较早的版本…",
-    afterPlaceholder: "粘贴较新的版本…",
-    clearBefore: "清空文本 A",
-    clearAfter: "清空文本 B",
-    copyBefore: "复制文本 A",
-    copyAfter: "复制文本 B",
-    swap: "对调文本 A 和文本 B",
-    startOver: "全部清空",
-    openBefore: "打开文件到文本 A",
-    openAfter: "打开文件到文本 B",
-    cleared: "已清空",
-    fileOpened: (name: string) => `已打开 ${name}`,
-    undo: "撤销",
-    fileFailure: "无法打开文件",
-    fileNotText: (name: string) => `${name} 不是文本文件。`,
-    fileTooLarge: (name: string) => `${name} 超过 5 MB。`,
-    ignoreCase: "忽略大小写",
-    ignoreCaseTitle: "大写和小写字母视为相同",
-    keepText: "保留文本",
-    keepTextTitle:
-      "把两侧文本保存在这个浏览器里，刷新后仍在。关闭后会删除已保存的内容。",
-    keepTextFailure: "无法保存文本",
-    keepTextFailureDescription: "文本太大，或浏览器禁止了存储，刷新后不会保留。",
-    copyPatch: "复制为 patch",
-    downloadPatch: "下载 patch",
-    changeNavigation: "在改动间跳转",
-    previousChange: "上一处改动",
-    nextChange: "下一处改动",
-    changeCount: (count: number) => `共 ${count} 处`,
-    whitespace: "空白字符",
-    whitespaceExact: "严格比较",
-    whitespaceExactTitle: "每个空格和制表符都参与比较",
-    whitespaceAmount: "忽略数量",
-    whitespaceAmountTitle: "连续空白视为一个，并忽略行尾空白（同 git diff -b）",
-    whitespaceAll: "全部忽略",
-    whitespaceAllTitle: "完全不比较空格和制表符（同 git diff -w）",
-    changes: "改动",
-    changeSummaryLabel: "改动统计",
-    changedLineKey: "改动的行",
-    changedWordsKey: "改动的词",
-    wrapLines: "自动换行",
-    foldUnchanged: "隐藏未改动",
-    foldUnchangedTitle: "只保留每处改动附近的几行",
-    computing: "对比中…",
-    waiting: "还没有内容",
-    waitingDescription: "在上方两侧粘贴文本，改动会显示在这里。",
-    identical: "没有差异",
-    identicalDescription: "在当前设置下，两侧内容完全相同。",
-    copyFailure: "复制失败",
-    clipboardPermission: "浏览器未允许访问剪贴板，请手动选中文本复制。",
-    textCount: (lines: number, characters: number) =>
-      `${lines} 行 · ${characters} 字`,
-    changedLines: (count: number) => `${count} 行不同`,
-    showFolded: (count: number) => `展开 ${count} 行未改动内容`,
-    showMore: (count: number) => `继续加载（剩余 ${count} 行）`,
-  },
-} satisfies Record<Locale, Record<string, unknown>>;
-
-type Translation = (typeof translations)[Locale];
 
 function getPreferredLocale(): Locale {
   try {
@@ -335,329 +127,14 @@ function useHydrated() {
   );
 }
 
-function TextSegments({ segments }: { segments: Segment[] }) {
-  return segments.map((segment, index) => (
-    <span key={`${segment.kind}-${index}`} className={`token-${segment.kind}`}>
-      {segment.text}
-    </span>
-  ));
-}
-
-function LineText({
-  text,
-  segments,
-}: {
-  text: string;
-  segments: Segment[] | null | undefined;
-}) {
-  return (
-    <code>{segments ? <TextSegments segments={segments} /> : text || " "}</code>
-  );
-}
-
-function DiffLineCell({
-  row,
-  rowIndex,
-  side,
-}: {
-  row: DetailedRow;
-  rowIndex: number;
-  side: "left" | "right";
-}) {
-  const line = row[side];
-  const marker = side === "left" ? "−" : "+";
-
-  return (
-    <div
-      data-row={rowIndex}
-      className={`diff-cell diff-cell-${side} diff-cell-${row.kind} ${
-        line ? "has-line" : "empty-line"
-      }`}
-    >
-      <span className="line-number">{line?.number ?? ""}</span>
-      <span className="line-marker" aria-hidden="true">
-        {row.kind === "changed" && line ? marker : ""}
-      </span>
-      {line ? (
-        <LineText text={line.text} segments={row.segments?.[side]} />
-      ) : (
-        <code> </code>
-      )}
-    </div>
-  );
-}
-
-function FoldButton({
-  item,
-  label,
-  onExpand,
-}: {
-  item: Extract<DisplayItem, { type: "fold" }>;
-  label: string;
-  onExpand: (key: string) => void;
-}) {
-  return (
-    <button type="button" className="diff-fold" onClick={() => onExpand(item.key)}>
-      <ChevronsUpDown size={14} aria-hidden="true" />
-      {label}
-    </button>
-  );
-}
-
-function UnifiedLine({
-  rowIndex,
-  kind,
-  leftNumber,
-  rightNumber,
-  text,
-  segments,
-}: {
-  rowIndex: number;
-  kind: "same" | "removed" | "added";
-  leftNumber: number | null;
-  rightNumber: number | null;
-  text: string;
-  segments: Segment[] | null | undefined;
-}) {
-  return (
-    <div data-row={rowIndex} className={`unified-line unified-line-${kind}`}>
-      <span className="line-number">{leftNumber ?? ""}</span>
-      <span className="line-number">{rightNumber ?? ""}</span>
-      <span className="line-marker" aria-hidden="true">
-        {kind === "removed" ? "−" : kind === "added" ? "+" : ""}
-      </span>
-      <LineText text={text} segments={segments} />
-    </div>
-  );
-}
-
-function UnifiedRow({ row, rowIndex }: { row: DetailedRow; rowIndex: number }) {
-  if (row.kind === "same") {
-    return (
-      <UnifiedLine
-        rowIndex={rowIndex}
-        kind="same"
-        leftNumber={row.left?.number ?? null}
-        rightNumber={row.right?.number ?? null}
-        text={row.right?.text ?? row.left?.text ?? ""}
-        segments={null}
-      />
-    );
-  }
-
-  return (
-    <>
-      {row.left ? (
-        <UnifiedLine
-          rowIndex={rowIndex}
-          kind="removed"
-          leftNumber={row.left.number}
-          rightNumber={null}
-          text={row.left.text}
-          segments={row.segments?.left}
-        />
-      ) : null}
-      {row.right ? (
-        <UnifiedLine
-          rowIndex={rowIndex}
-          kind="added"
-          leftNumber={null}
-          rightNumber={row.right.number}
-          text={row.right.text}
-          segments={row.segments?.right}
-        />
-      ) : null}
-    </>
-  );
-}
-
-function itemKey(item: DisplayItem) {
-  return item.type === "row" ? `row-${item.index}` : `fold-${item.key}`;
-}
-
-const DiffTable = memo(function DiffTable({
-  rows,
-  items,
-  hiddenItemCount,
-  wrapLines,
-  unified,
-  t,
-  onExpandFold,
-  onShowMore,
-}: {
-  rows: DetailedRow[];
-  items: DisplayItem[];
-  hiddenItemCount: number;
-  wrapLines: boolean;
-  unified: boolean;
-  t: Translation;
-  onExpandFold: (key: string) => void;
-  onShowMore: () => void;
-}) {
-  const leftDiffPane = useRef<HTMLDivElement>(null);
-  const rightDiffPane = useRef<HTMLDivElement>(null);
-  const syncingDiffScroll = useRef(false);
-
-  const syncDiffScroll = (
-    source: HTMLDivElement,
-    target: HTMLDivElement | null,
-  ) => {
-    if (!target || syncingDiffScroll.current) return;
-    syncingDiffScroll.current = true;
-    target.scrollLeft = source.scrollLeft;
-    window.requestAnimationFrame(() => {
-      syncingDiffScroll.current = false;
-    });
-  };
-
-  const foldButton = (item: Extract<DisplayItem, { type: "fold" }>) => (
-    <FoldButton
-      item={item}
-      label={t.showFolded(item.end - item.start)}
-      onExpand={onExpandFold}
-    />
-  );
-
-  const showMore =
-    hiddenItemCount > 0 ? (
-      <button type="button" className="diff-show-more" onClick={onShowMore}>
-        {t.showMore(hiddenItemCount)}
-      </button>
-    ) : null;
-
-  const wrapClass = wrapLines ? "wrap-lines" : "no-wrap-lines";
-
-  if (unified) {
-    return (
-      <div className={`diff-table unified-view ${wrapClass}`}>
-        <div className="unified-scroll">
-          <div className="unified-content">
-            {items.map((item) =>
-              item.type === "row" ? (
-                <UnifiedRow
-                  key={itemKey(item)}
-                  row={rows[item.index]}
-                  rowIndex={item.index}
-                />
-              ) : (
-                <div className="unified-fold" key={itemKey(item)}>
-                  {foldButton(item)}
-                </div>
-              ),
-            )}
-          </div>
-        </div>
-        {showMore}
-      </div>
-    );
-  }
-
-  return (
-    <div className={`diff-table ${wrapClass}`}>
-      {wrapLines ? (
-        <div className="diff-scroll">
-          <div className="diff-rows">
-            {items.map((item) =>
-              item.type === "row" ? (
-                <div
-                  className={`diff-row diff-row-${rows[item.index].kind}`}
-                  key={itemKey(item)}
-                >
-                  <DiffLineCell row={rows[item.index]} rowIndex={item.index} side="left" />
-                  <DiffLineCell row={rows[item.index]} rowIndex={item.index} side="right" />
-                </div>
-              ) : (
-                <div className="diff-fold-row" key={itemKey(item)}>
-                  {foldButton(item)}
-                </div>
-              ),
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="parallel-diff">
-          {(["left", "right"] as const).map((side) => (
-            <div className="diff-pane-group" key={side}>
-              <div
-                className="diff-pane"
-                ref={side === "left" ? leftDiffPane : rightDiffPane}
-                onScroll={(event) =>
-                  syncDiffScroll(
-                    event.currentTarget,
-                    side === "left" ? rightDiffPane.current : leftDiffPane.current,
-                  )
-                }
-              >
-                <div className="diff-pane-content">
-                  {items.map((item) =>
-                    item.type === "row" ? (
-                      <div
-                        className={`diff-pane-row diff-row-${rows[item.index].kind}`}
-                        key={itemKey(item)}
-                      >
-                        <DiffLineCell
-                          row={rows[item.index]}
-                          rowIndex={item.index}
-                          side={side}
-                        />
-                      </div>
-                    ) : (
-                      <div className="diff-fold-row" key={itemKey(item)}>
-                        {foldButton(item)}
-                      </div>
-                    ),
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {showMore}
-    </div>
-  );
-});
-
-function CountLabel({ count, t }: { count: TextCount | undefined; t: Translation }) {
-  return <span>{count ? t.textCount(count.lines, count.characters) : "…"}</span>;
-}
-
-function ToggleButton({
-  label,
-  title,
-  pressed,
-  disabled,
-  onClick,
-}: {
-  label: string;
-  title?: string;
-  pressed: boolean;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      className="toggle"
-      aria-pressed={pressed}
-      title={title}
-      onClick={onClick}
-    >
-      <span className="toggle-box" aria-hidden="true">
-        <Check size={11} strokeWidth={3} />
-      </span>
-      {label}
-    </button>
-  );
-}
-
 function OpenFileButton({
   label,
+  title,
   disabled,
   onOpen,
 }: {
   label: string;
+  title: string;
   disabled: boolean;
   onOpen: (file: File) => void;
 }) {
@@ -666,14 +143,12 @@ function OpenFileButton({
   return (
     <>
       <button
-        className="icon-button"
         type="button"
         onClick={() => input.current?.click()}
         disabled={disabled}
-        aria-label={label}
-        title={label}
+        aria-label={title}
       >
-        <FolderOpen size={15} />
+        {label}
       </button>
       <input
         ref={input}
@@ -694,24 +169,7 @@ function carriesFiles(event: DragEvent<HTMLElement>) {
   return event.dataTransfer.types.includes("Files");
 }
 
-/** Scrolls to a result row and briefly outlines it. */
-function revealRow(rowIndex: number) {
-  const cells = document.querySelectorAll<HTMLElement>(`[data-row="${rowIndex}"]`);
-  if (!cells.length) return;
-  window.scrollBy({
-    top: cells[0].getBoundingClientRect().top - window.innerHeight / 3,
-  });
-  for (const cell of cells) {
-    cell.animate(
-      [
-        { boxShadow: "inset 0 0 0 2px var(--ring)" },
-        { boxShadow: "inset 0 0 0 2px var(--ring)", offset: 0.6 },
-        { boxShadow: "inset 0 0 0 2px transparent" },
-      ],
-      { duration: 1_200 },
-    );
-  }
-}
+const otherSide = (side: Side): Side => (side === "left" ? "right" : "left");
 
 export default function Home() {
   const initialLocale = useInitialLocale();
@@ -737,59 +195,44 @@ export default function Home() {
     isNarrowScreen,
     () => false,
   );
-  const [editedTexts, setEditedTexts] = useState<Texts | null>(null);
+  const [texts, setTexts] = useState<Texts>(NO_TEXTS);
+  const [editing, setEditing] = useState(true);
+  const [view, setView] = useState<ResultView>("read");
   const [keepText, setKeepText] = useState(false);
   const [savedTextsChecked, setSavedTextsChecked] = useState(false);
   const [ignoreCase, setIgnoreCase] = useState(false);
-  const [dropTarget, setDropTarget] = useState<"left" | "right" | null>(null);
-  const [visitedChange, setVisitedChange] = useState<{
-    rows: DetailedRow[];
-    index: number;
-  } | null>(null);
   const [whitespace, setWhitespace] = useState<WhitespaceMode>("none");
   const [wrapLines, setWrapLines] = useState(true);
   const [foldPreference, setFoldPreference] = useState<boolean | null>(null);
-  const [expandedFolds, setExpandedFolds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
-  const [renderLimit, setRenderLimit] = useState(RENDER_BATCH_SIZE);
-  const [copied, setCopied] = useState<"left" | "right" | "patch" | null>(null);
-  const copiedTimer = useRef<number | undefined>(undefined);
-  const [editorHeight, setEditorHeight] = useState<number | null>(null);
-  const preferredEditorHeight = useRef<number | null>(null);
-  const resizingViewport = useRef(false);
+  const [dropTarget, setDropTarget] = useState<Side | null>(null);
+  // Choices belong to one comparison. Going back to it, for example by
+  // undoing a cleared text, brings them back.
+  const [savedProgress, setSavedProgress] = useState<{
+    comparison: string[];
+    progress: Progress;
+  } | null>(null);
   const leftEditor = useRef<HTMLTextAreaElement>(null);
   const rightEditor = useRef<HTMLTextAreaElement>(null);
   const syncedEditor = useRef<HTMLTextAreaElement | null>(null);
+  const latestTexts = useRef(texts);
   const t = translations[locale];
-  const { left: leftText, right: rightText } = editedTexts ?? PRESET_TEXTS[locale];
+  const { left: leftText, right: rightText } = texts;
+  const ready = leftText !== "" && rightText !== "";
+  const showsResult = ready && !editing;
 
-  // Saved text can only be read in the browser, so it replaces the example
-  // right after hydration.
+  // Saved text can only be read in the browser, so it appears right after
+  // hydration.
   if (hydrated && !savedTextsChecked) {
     setSavedTextsChecked(true);
     const saved = readSavedTexts();
     if (saved) {
       setKeepText(true);
-      setEditedTexts(saved.texts);
+      if (saved.texts) {
+        setTexts(saved.texts);
+        setEditing(false);
+      }
     }
   }
-
-  const setLeftText = (text: string) => {
-    toast.dismiss(UNDO_TOAST_ID);
-    setEditedTexts((currentTexts) => ({
-      left: text,
-      right: (currentTexts ?? PRESET_TEXTS[locale]).right,
-    }));
-  };
-
-  const setRightText = (text: string) => {
-    toast.dismiss(UNDO_TOAST_ID);
-    setEditedTexts((currentTexts) => ({
-      left: (currentTexts ?? PRESET_TEXTS[locale]).left,
-      right: text,
-    }));
-  };
 
   const { result, pending } = useDiff(
     leftText,
@@ -799,36 +242,35 @@ export default function Home() {
   );
   const rows = useMemo(() => result?.rows ?? [], [result]);
   const foldUnchanged = foldPreference ?? rows.length > AUTO_FOLD_ROW_THRESHOLD;
-  const displayItems = useMemo(
-    () => buildDisplayItems(rows, foldUnchanged, expandedFolds),
-    [rows, foldUnchanged, expandedFolds],
+  const code = useMemo(
+    () => looksLikeCode(leftText) || looksLikeCode(rightText),
+    [leftText, rightText],
   );
-  const visibleItems = useMemo(
-    () => displayItems.slice(0, renderLimit),
-    [displayItems, renderLimit],
+
+  const comparison = useMemo(
+    () => [leftText, rightText, whitespace, String(ignoreCase)],
+    [leftText, rightText, whitespace, ignoreCase],
   );
-  const changedRows = result?.changedRows ?? 0;
-  const changeStarts = useMemo(() => findChangeStarts(rows), [rows]);
-  // A new result starts again from its first change.
-  const currentChange = visitedChange?.rows === rows ? visitedChange.index : null;
+  const progress = savedProgress?.comparison.every(
+    (value, index) => value === comparison[index],
+  )
+    ? savedProgress.progress
+    : INITIAL_PROGRESS;
+  const updateProgress = useCallback(
+    (next: Progress) => setSavedProgress({ comparison, progress: next }),
+    [comparison],
+  );
 
-  const expandFold = useCallback((key: string) => {
-    setExpandedFolds((current) => new Set(current).add(key));
-  }, []);
-
-  const showMoreRows = useCallback(() => {
-    setRenderLimit((current) => current + RENDER_BATCH_SIZE);
-  }, []);
-
+  // Reading a file takes a moment, in which the other text can change.
   useEffect(() => {
-    if (visitedChange) revealRow(findChangeStarts(visitedChange.rows)[visitedChange.index]);
-  }, [visitedChange]);
+    latestTexts.current = texts;
+  }, [texts]);
 
   useEffect(() => {
     if (!keepText) return;
 
     const save = () => {
-      if (saveTexts(editedTexts)) return;
+      if (saveTexts(texts)) return;
       forgetSavedTexts();
       setKeepText(false);
       toast.error(t.keepTextFailure, {
@@ -849,7 +291,7 @@ export default function Home() {
       window.removeEventListener("pagehide", save);
       window.removeEventListener("storage", handleStorage);
     };
-  }, [keepText, editedTexts, t.keepTextFailure, t.keepTextFailureDescription]);
+  }, [keepText, texts, t.keepTextFailure, t.keepTextFailureDescription]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -859,67 +301,6 @@ export default function Home() {
       ?.setAttribute("content", t.description);
     document.cookie = `${LANGUAGE_COOKIE_KEY}=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
   }, [locale, t.description, t.title]);
-
-  useEffect(() => {
-    const left = leftEditor.current;
-    const right = rightEditor.current;
-    if (!left || !right) return;
-
-    const clampHeight = (height: number) => {
-      const computedStyle = window.getComputedStyle(left);
-      const minimumHeight = Number.parseFloat(computedStyle.minHeight) || 170;
-      const parsedMaximum = Number.parseFloat(computedStyle.maxHeight);
-      const maximumHeight = Number.isFinite(parsedMaximum)
-        ? parsedMaximum
-        : window.innerHeight * 0.8;
-      return Math.min(maximumHeight, Math.max(minimumHeight, Math.round(height)));
-    };
-
-    const observer = new ResizeObserver((entries) => {
-      if (resizingViewport.current) return;
-
-      const leftHeight = left.getBoundingClientRect().height;
-      const rightHeight = right.getBoundingClientRect().height;
-      if (Math.abs(leftHeight - rightHeight) <= 1) return;
-
-      const resizedEntry = entries.find(
-        (entry) => entry.target === left || entry.target === right,
-      );
-      if (!resizedEntry) return;
-
-      const requestedHeight = resizedEntry.target.getBoundingClientRect().height;
-      preferredEditorHeight.current = requestedHeight;
-      setEditorHeight(clampHeight(requestedHeight));
-    });
-
-    let firstFrame = 0;
-    let secondFrame = 0;
-    const handleViewportResize = () => {
-      resizingViewport.current = true;
-      const preferredHeight = preferredEditorHeight.current;
-      setEditorHeight(
-        preferredHeight === null ? null : clampHeight(preferredHeight),
-      );
-
-      window.cancelAnimationFrame(firstFrame);
-      window.cancelAnimationFrame(secondFrame);
-      firstFrame = window.requestAnimationFrame(() => {
-        secondFrame = window.requestAnimationFrame(() => {
-          resizingViewport.current = false;
-        });
-      });
-    };
-
-    observer.observe(left);
-    observer.observe(right);
-    window.addEventListener("resize", handleViewportResize);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", handleViewportResize);
-      window.cancelAnimationFrame(firstFrame);
-      window.cancelAnimationFrame(secondFrame);
-    };
-  }, []);
 
   const selectLanguage = (nextLocale: Locale) => {
     sessionLocale = nextLocale;
@@ -944,17 +325,37 @@ export default function Home() {
     setKeepText(!keepText);
   };
 
-  /** Replaces text in a way the browser's own undo can't restore. */
-  const replaceTexts = (texts: Partial<Texts>, message: string) => {
-    const previousTexts = editedTexts;
-    setEditedTexts((currentTexts) => ({
-      ...(currentTexts ?? PRESET_TEXTS[locale]),
-      ...texts,
-    }));
+  const showUndo = (message: string, undo: () => void) => {
     toast(message, {
       id: UNDO_TOAST_ID,
       duration: UNDO_TOAST_MS,
-      action: { label: t.undo, onClick: () => setEditedTexts(previousTexts) },
+      action: { label: t.undo, onClick: undo },
+    });
+  };
+
+  /** Shows the result once both texts are there, or moves on to the other one. */
+  const continueAfterFilling = (next: Texts, side: Side) => {
+    const other = otherSide(side);
+    if (next[other]) setEditing(false);
+    else (other === "left" ? leftEditor : rightEditor).current?.focus();
+  };
+
+  const editText = (side: Side, text: string, pasted: boolean) => {
+    const next = { ...texts, [side]: text };
+    const pastedIntoEmpty = pasted && texts[side] === "" && text !== "";
+    toast.dismiss(UNDO_TOAST_ID);
+    setTexts(next);
+    if (pastedIntoEmpty) continueAfterFilling(next, side);
+  };
+
+  /** Replaces text in a way the browser's own undo can't restore. */
+  const replaceTexts = (replacement: Partial<Texts>, message: string) => {
+    const previousTexts = latestTexts.current;
+    const wasEditing = editing;
+    setTexts({ ...previousTexts, ...replacement });
+    showUndo(message, () => {
+      setTexts(previousTexts);
+      setEditing(wasEditing);
     });
   };
 
@@ -973,9 +374,11 @@ export default function Home() {
     return null;
   };
 
-  const openFile = async (side: "left" | "right", file: File) => {
+  const openFile = async (side: Side, file: File) => {
     const text = await readFile(file);
-    if (text !== null) replaceTexts({ [side]: text }, t.fileOpened(file.name));
+    if (text === null) return;
+    replaceTexts({ [side]: text }, t.fileOpened(file.name));
+    if (text) continueAfterFilling({ ...latestTexts.current, [side]: text }, side);
   };
 
   const openTwoFiles = async (leftFile: File, rightFile: File) => {
@@ -986,9 +389,10 @@ export default function Home() {
       { left, right },
       t.fileOpened(`${leftFile.name}, ${rightFile.name}`),
     );
+    setEditing(false);
   };
 
-  const sheetDropHandlers = (side: "left" | "right") => ({
+  const dropHandlers = (side: Side) => ({
     onDragOver: (event: DragEvent<HTMLElement>) => {
       if (!hydrated || !carriesFiles(event)) return;
       event.preventDefault();
@@ -1011,25 +415,31 @@ export default function Home() {
     },
   });
 
-  const visitChange = (step: 1 | -1) => {
-    const count = changeStarts.length;
-    if (!count) return;
-    const index =
-      currentChange === null
-        ? step === 1
-          ? 0
-          : count - 1
-        : (currentChange + step + count) % count;
-    const position = displayItems.findIndex(
-      (item) => item.type === "row" && item.index === changeStarts[index],
-    );
-    setRenderLimit((current) =>
-      Math.max(
-        current,
-        Math.ceil((position + 1) / RENDER_BATCH_SIZE) * RENDER_BATCH_SIZE,
-      ),
-    );
-    setVisitedChange({ rows, index });
+  const showExample = () => {
+    toast.dismiss(UNDO_TOAST_ID);
+    setTexts(EXAMPLE_TEXTS[locale]);
+    setEditing(false);
+  };
+
+  const swapTexts = () => {
+    toast.dismiss(UNDO_TOAST_ID);
+    setTexts({ left: rightText, right: leftText });
+  };
+
+  const startOver = () => {
+    replaceTexts(NO_TEXTS, t.cleared);
+    setEditing(true);
+  };
+
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(t.copied, { duration: 2_000 });
+    } catch {
+      toast.error(t.copyFailure, {
+        description: t.clipboardPermission,
+      });
+    }
   };
 
   const downloadPatch = () => {
@@ -1043,34 +453,6 @@ export default function Home() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
   };
 
-  const swapTexts = () => {
-    toast.dismiss(UNDO_TOAST_ID);
-    setEditedTexts({ left: rightText, right: leftText });
-  };
-
-  const clearTexts = () => {
-    if (leftText || rightText) replaceTexts({ left: "", right: "" }, t.cleared);
-  };
-
-  const copyText = async (source: "left" | "right" | "patch") => {
-    const text =
-      source === "patch"
-        ? buildPatch(leftText, rightText, rows)
-        : source === "left"
-          ? leftText
-          : rightText;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(source);
-      window.clearTimeout(copiedTimer.current);
-      copiedTimer.current = window.setTimeout(() => setCopied(null), 1200);
-    } catch {
-      toast.error(t.copyFailure, {
-        description: t.clipboardPermission,
-      });
-    }
-  };
-
   const syncEditorScroll = (
     source: HTMLTextAreaElement,
     target: HTMLTextAreaElement | null,
@@ -1082,62 +464,85 @@ export default function Home() {
       return;
     }
     if (!target || source.scrollHeight <= source.clientHeight) return;
-    const progress = source.scrollTop / (source.scrollHeight - source.clientHeight);
+    const position = source.scrollTop / (source.scrollHeight - source.clientHeight);
     const previousScrollTop = target.scrollTop;
-    target.scrollTop = progress * (target.scrollHeight - target.clientHeight);
+    target.scrollTop = position * (target.scrollHeight - target.clientHeight);
     // Without movement no scroll event follows.
     if (target.scrollTop !== previousScrollTop) syncedEditor.current = target;
   };
 
-  const whitespaceOptions: Record<WhitespaceMode, { label: string; title: string }> = {
-    none: { label: t.whitespaceExact, title: t.whitespaceExactTitle },
-    amount: { label: t.whitespaceAmount, title: t.whitespaceAmountTitle },
-    all: { label: t.whitespaceAll, title: t.whitespaceAllTitle },
+  const whitespaceLabels: Record<WhitespaceMode, string> = {
+    none: t.whitespaceExact,
+    amount: t.whitespaceAmount,
+    all: t.whitespaceAll,
   };
+  const counts = { left: result?.leftCount, right: result?.rightCount };
 
-  let diffContent;
-  if (!result) {
-    diffContent = (
-      <div className="empty-state">
-        <LoaderCircle size={20} className="animate-spin" aria-hidden="true" />
-        <strong>{t.computing}</strong>
-      </div>
-    );
-  } else if (rows.length === 0) {
-    diffContent = (
-      <div className="empty-state">
-        <strong>{t.waiting}</strong>
-        <p>{t.waitingDescription}</p>
-      </div>
-    );
-  } else if (changedRows === 0) {
-    diffContent = (
-      <div className="empty-state success-state">
-        <span className="empty-icon" aria-hidden="true">
-          <Check size={18} strokeWidth={2.5} />
-        </span>
-        <strong>{t.identical}</strong>
-        <p>{t.identicalDescription}</p>
-      </div>
-    );
-  } else {
-    diffContent = (
-      <DiffTable
-        rows={rows}
-        items={visibleItems}
-        hiddenItemCount={displayItems.length - visibleItems.length}
-        wrapLines={wrapLines}
-        unified={narrowScreen}
-        t={t}
-        onExpandFold={expandFold}
-        onShowMore={showMoreRows}
+  const settings = (
+    <SettingsMenu label={t.settings} disabled={!hydrated}>
+      <fieldset>
+        <legend>{t.whitespace}</legend>
+        {WHITESPACE_MODES.map((mode) => (
+          <label key={mode}>
+            <input
+              type="radio"
+              name="whitespace"
+              checked={whitespace === mode}
+              onChange={() => setWhitespace(mode)}
+            />
+            {whitespaceLabels[mode]}
+          </label>
+        ))}
+      </fieldset>
+      <hr />
+      <CheckboxSetting
+        label={t.ignoreCase}
+        checked={ignoreCase}
+        onChange={() => setIgnoreCase(!ignoreCase)}
       />
-    );
-  }
+      {showsResult ? (
+        <>
+          <CheckboxSetting
+            label={t.foldUnchanged}
+            checked={foldUnchanged}
+            onChange={() => setFoldPreference(!foldUnchanged)}
+          />
+          {view === "side" ? (
+            <CheckboxSetting
+              label={t.wrapLines}
+              checked={wrapLines}
+              onChange={() => setWrapLines(!wrapLines)}
+            />
+          ) : null}
+        </>
+      ) : null}
+      <CheckboxSetting label={t.keepText} checked={keepText} onChange={toggleKeepText} />
+      {showsResult ? (
+        <>
+          <hr />
+          {/* While a diff is pending, the rows don't match the text yet. */}
+          <button
+            type="button"
+            disabled={pending || !result?.changedRows}
+            onClick={() => copyText(buildPatch(leftText, rightText, rows))}
+          >
+            {t.copyPatch}
+          </button>
+          <button
+            type="button"
+            disabled={pending || !result?.changedRows}
+            onClick={downloadPatch}
+          >
+            {t.downloadPatch}
+          </button>
+        </>
+      ) : null}
+    </SettingsMenu>
+  );
 
   return (
     <main
-      className="app-shell"
+      className={`app ${showsResult ? "shows-result" : ""}`}
       data-hydrated={hydrated ? "true" : "false"}
       // A file dropped beside the editors would replace the page.
       onDragOver={(event) => {
@@ -1150,14 +555,15 @@ export default function Home() {
       }}
     >
       <header className="masthead">
-        <div className="wordmark">
-          <span className="wordmark-glyph" aria-hidden="true">
-            <span />
-            <span />
-          </span>
-          diff
-        </div>
+        <div className="site-name">{t.siteName}</div>
+        {showsResult ? null : <h1>{t.toolName}</h1>}
+        <p>{t.privacy}</p>
         <div className="masthead-actions">
+          {showsResult ? (
+            <button type="button" onClick={startOver}>
+              {t.startOver}
+            </button>
+          ) : null}
           <div className="language-switch" role="group" aria-label={t.languageLabel}>
             <button
               type="button"
@@ -1178,296 +584,135 @@ export default function Home() {
               中文
             </button>
           </div>
-          <button
-            type="button"
-            disabled={!hydrated}
-            className="icon-button"
-            onClick={toggleTheme}
-            aria-label={theme === "dark" ? t.switchToLight : t.switchToDark}
-            title={theme === "dark" ? t.switchToLight : t.switchToDark}
-          >
-            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          <button type="button" disabled={!hydrated} onClick={toggleTheme}>
+            {theme === "dark" ? t.light : t.dark}
           </button>
         </div>
       </header>
 
-      <div className="page">
-        <div className="intro">
-          <h1>{t.headline}</h1>
-        </div>
-
-        <section className="compare" aria-label={t.workspaceLabel}>
-          <div className="sheets">
-            <article
-              className={`sheet sheet-before ${dropTarget === "left" ? "is-drop-target" : ""}`}
-              {...sheetDropHandlers("left")}
-            >
-              <div className="sheet-heading">
-                <span className="sheet-label" aria-hidden="true" />
-                <span className="sheet-count">
-                  <CountLabel count={result?.leftCount} t={t} />
-                </span>
-                <span className="sheet-actions">
-                  <OpenFileButton
-                    label={t.openBefore}
-                    disabled={!hydrated}
-                    onOpen={(file) => void openFile("left", file)}
+      {showsResult ? (
+        <ResultScreen
+          result={result}
+          pending={pending}
+          progress={progress}
+          view={view}
+          code={code}
+          wrapLines={wrapLines}
+          foldUnchanged={foldUnchanged}
+          narrow={narrowScreen}
+          settings={settings}
+          t={t}
+          onProgress={updateProgress}
+          onView={setView}
+          onEdit={() => setEditing(true)}
+          onChooseRest={(choices, side) => {
+            updateProgress({ ...progress, choices });
+            showUndo(t.restChosen(side), () => updateProgress(progress));
+          }}
+          onCopyMerged={(text) => void copyText(text)}
+        />
+      ) : (
+        <>
+          <div className="halves">
+            {SIDES.map((side) => {
+              const text = texts[side];
+              const count = counts[side];
+              return (
+                <section
+                  key={side}
+                  className={`half half-${side} ${text ? "has-text" : ""} ${
+                    dropTarget === side ? "is-drop-target" : ""
+                  }`}
+                  {...dropHandlers(side)}
+                >
+                  <label htmlFor={`editor-${side}`}>{t.text[side]}</label>
+                  <textarea
+                    id={`editor-${side}`}
+                    ref={side === "left" ? leftEditor : rightEditor}
+                    className={code ? "is-code" : ""}
+                    value={text}
+                    readOnly={!hydrated}
+                    onChange={(event) =>
+                      editText(
+                        side,
+                        event.target.value,
+                        event.nativeEvent instanceof InputEvent &&
+                          event.nativeEvent.inputType === "insertFromPaste",
+                      )
+                    }
+                    onScroll={(event) =>
+                      syncEditorScroll(
+                        event.currentTarget,
+                        side === "left" ? rightEditor.current : leftEditor.current,
+                      )
+                    }
+                    placeholder={t.placeholder}
+                    spellCheck={false}
                   />
-                  <button
-                    className="icon-button"
-                    type="button"
-                    onClick={() => copyText("left")}
-                    disabled={!hydrated || !leftText}
-                    aria-label={t.copyBefore}
-                    title={t.copyBefore}
-                  >
-                    {copied === "left" ? <Check size={15} /> : <Copy size={15} />}
-                  </button>
-                  <button
-                    className="icon-button"
-                    type="button"
-                    onClick={() => replaceTexts({ left: "" }, t.cleared)}
-                    disabled={!hydrated || !leftText}
-                    aria-label={t.clearBefore}
-                    title={t.clearBefore}
-                  >
-                    <X size={16} />
-                  </button>
-                </span>
-              </div>
-              <textarea
-                ref={leftEditor}
-                style={editorHeight ? { height: `${editorHeight}px` } : undefined}
-                value={leftText}
-                readOnly={!hydrated}
-                onChange={(event) => setLeftText(event.target.value)}
-                onScroll={(event) => syncEditorScroll(event.currentTarget, rightEditor.current)}
-                placeholder={t.beforePlaceholder}
-                aria-label={t.before}
-                spellCheck={false}
-              />
-            </article>
-
+                  <div className="half-actions">
+                    <OpenFileButton
+                      label={t.openFile}
+                      title={t.openFileLabel(side)}
+                      disabled={!hydrated}
+                      onOpen={(file) => void openFile(side, file)}
+                    />
+                    {text ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => copyText(text)}
+                          aria-label={t.copyLabel(side)}
+                        >
+                          {t.copy}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => replaceTexts({ [side]: "" }, t.cleared)}
+                          aria-label={t.clearLabel(side)}
+                        >
+                          {t.clear}
+                        </button>
+                        <span>{count ? t.textCount(count.lines, count.characters) : "…"}</span>
+                      </>
+                    ) : null}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+          <div className="start-bar">
+            {settings}
             <button
               type="button"
-              disabled={!hydrated}
-              className="swap-button"
-              onClick={swapTexts}
-              aria-label={t.swap}
-              title={t.swap}
+              disabled={!hydrated || leftText !== "" || rightText !== ""}
+              onClick={showExample}
             >
-              <ArrowLeftRight size={16} aria-hidden="true" />
+              {t.example}
             </button>
-
-            <article
-              className={`sheet sheet-after ${dropTarget === "right" ? "is-drop-target" : ""}`}
-              {...sheetDropHandlers("right")}
+            <button
+              type="button"
+              disabled={!hydrated || (!leftText && !rightText)}
+              onClick={swapTexts}
             >
-              <div className="sheet-heading">
-                <span className="sheet-label" aria-hidden="true" />
-                <span className="sheet-count">
-                  <CountLabel count={result?.rightCount} t={t} />
-                </span>
-                <span className="sheet-actions">
-                  <OpenFileButton
-                    label={t.openAfter}
-                    disabled={!hydrated}
-                    onOpen={(file) => void openFile("right", file)}
-                  />
-                  <button
-                    className="icon-button"
-                    type="button"
-                    onClick={() => copyText("right")}
-                    disabled={!hydrated || !rightText}
-                    aria-label={t.copyAfter}
-                    title={t.copyAfter}
-                  >
-                    {copied === "right" ? <Check size={15} /> : <Copy size={15} />}
-                  </button>
-                  <button
-                    className="icon-button"
-                    type="button"
-                    onClick={() => replaceTexts({ right: "" }, t.cleared)}
-                    disabled={!hydrated || !rightText}
-                    aria-label={t.clearAfter}
-                    title={t.clearAfter}
-                  >
-                    <X size={16} />
-                  </button>
-                </span>
-              </div>
-              <textarea
-                ref={rightEditor}
-                style={editorHeight ? { height: `${editorHeight}px` } : undefined}
-                value={rightText}
-                readOnly={!hydrated}
-                onChange={(event) => setRightText(event.target.value)}
-                onScroll={(event) => syncEditorScroll(event.currentTarget, leftEditor.current)}
-                placeholder={t.afterPlaceholder}
-                aria-label={t.after}
-                spellCheck={false}
-              />
-            </article>
+              {t.swap}
+            </button>
+            <button
+              type="button"
+              className="primary"
+              disabled={!hydrated || !ready}
+              onClick={() => setEditing(false)}
+            >
+              {t.compare}
+            </button>
           </div>
-
-          <div className="compare-options">
-            <div className="option-group">
-              <span className="option-label" id="whitespace-label">
-                {t.whitespace}
-              </span>
-              <div className="segmented" role="group" aria-labelledby="whitespace-label">
-                {WHITESPACE_MODES.map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    disabled={!hydrated}
-                    aria-pressed={whitespace === mode}
-                    title={whitespaceOptions[mode].title}
-                    onClick={() => setWhitespace(mode)}
-                  >
-                    {whitespaceOptions[mode].label}
-                  </button>
-                ))}
-              </div>
-              <ToggleButton
-                label={t.ignoreCase}
-                title={t.ignoreCaseTitle}
-                pressed={ignoreCase}
-                disabled={!hydrated}
-                onClick={() => setIgnoreCase(!ignoreCase)}
-              />
-            </div>
-            <div className="option-group">
-              <ToggleButton
-                label={t.keepText}
-                title={t.keepTextTitle}
-                pressed={keepText}
-                disabled={!hydrated}
-                onClick={toggleKeepText}
-              />
-              <button
-                type="button"
-                disabled={!hydrated}
-                className="text-button"
-                onClick={clearTexts}
-              >
-                <RotateCcw size={14} aria-hidden="true" />
-                {t.startOver}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="changes" aria-label={t.changes} aria-busy={pending}>
-          <div className="changes-heading">
-            <div className="changes-title">
-              <h2>{t.changes}</h2>
-              {changedRows > 0 ? (
-                <div className="change-summary" aria-label={t.changeSummaryLabel}>
-                  <span className="tally tally-removed">−{result?.removedLines ?? 0}</span>
-                  <span className="tally tally-added">+{result?.addedLines ?? 0}</span>
-                  <span className="tally-total">{t.changedLines(changedRows)}</span>
-                </div>
-              ) : null}
-              {pending && result ? (
-                <span className="changes-pending" role="status">
-                  <LoaderCircle size={13} className="animate-spin" aria-hidden="true" />
-                  {t.computing}
-                </span>
-              ) : null}
-            </div>
-            <div className="view-options">
-              <ToggleButton
-                label={t.wrapLines}
-                pressed={wrapLines}
-                disabled={!hydrated}
-                onClick={() => setWrapLines(!wrapLines)}
-              />
-              <ToggleButton
-                label={t.foldUnchanged}
-                title={t.foldUnchangedTitle}
-                pressed={foldUnchanged}
-                disabled={!hydrated}
-                onClick={() => {
-                  setFoldPreference(!foldUnchanged);
-                  setExpandedFolds(new Set());
-                }}
-              />
-              {/* While a diff is pending, the rows don't match the text yet. */}
-              <button
-                type="button"
-                className="icon-button"
-                disabled={!hydrated || pending || changedRows === 0}
-                onClick={() => copyText("patch")}
-                aria-label={t.copyPatch}
-                title={t.copyPatch}
-              >
-                {copied === "patch" ? <Check size={15} /> : <FileDiff size={15} />}
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                disabled={!hydrated || pending || changedRows === 0}
-                onClick={downloadPatch}
-                aria-label={t.downloadPatch}
-                title={t.downloadPatch}
-              >
-                <Download size={15} />
-              </button>
-            </div>
-          </div>
-
-          <div className="diff-frame">{diffContent}</div>
-
-          {changeStarts.length > 1 ? (
-            <div className="change-nav" role="group" aria-label={t.changeNavigation}>
-              <span aria-live="polite">
-                {currentChange === null
-                  ? t.changeCount(changeStarts.length)
-                  : `${currentChange + 1} / ${changeStarts.length}`}
-              </span>
-              <button
-                type="button"
-                className="icon-button"
-                disabled={!hydrated}
-                onClick={() => visitChange(-1)}
-                aria-label={t.previousChange}
-                title={t.previousChange}
-              >
-                <ChevronUp size={17} />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                disabled={!hydrated}
-                onClick={() => visitChange(1)}
-                aria-label={t.nextChange}
-                title={t.nextChange}
-              >
-                <ChevronDown size={17} />
-              </button>
-            </div>
-          ) : null}
-
-          {changedRows > 0 ? (
-            <div className="legend" aria-hidden="true">
-              <span>
-                <i className="legend-swatch legend-line" />
-                {t.changedLineKey}
-              </span>
-              <span>
-                <i className="legend-swatch legend-words" />
-                {t.changedWordsKey}
-              </span>
-            </div>
-          ) : null}
-        </section>
-      </div>
-
-      <footer className="colophon">
-        <p>{t.privacy}</p>
-      </footer>
-      <Toaster position="bottom-center" richColors theme={theme} />
+        </>
+      )}
+      <Toaster
+        position="bottom-center"
+        theme={theme}
+        offset={{ bottom: showsResult ? 128 : 84 }}
+        mobileOffset={{ bottom: showsResult ? 240 : 76 }}
+      />
     </main>
   );
 }

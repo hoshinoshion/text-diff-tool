@@ -2,25 +2,20 @@ import type { Metadata, Viewport } from "next";
 
 import { LocaleProvider } from "@/app/locale-provider";
 import { ThemeProvider } from "@/app/theme-provider";
+import { translations } from "@/app/translations";
 import { getRequestLocale, getRequestTheme } from "@/lib/request-locale";
 
 import "./globals.css";
 
 const SITE_URL = "https://diff.hoshinoshion.com";
 
-const metadataByLocale = {
+const sharingByLocale = {
   en: {
-    title: "Diff — Compare Two Texts",
-    description:
-      "Paste two versions of any text and see exactly what changed, line by line and word by word. Runs entirely in your browser.",
-    imageAlt: "Two versions of a recipe compared side by side, with each changed word highlighted",
+    imageAlt: "At Hand: Text A and Text B side by side",
     openGraphLocale: "en_US",
   },
   "zh-CN": {
-    title: "Diff · 文本对比",
-    description:
-      "粘贴两个版本的文本，逐行、逐词标出改动。全部在浏览器本地完成，内容不会上传。",
-    imageAlt: "并排对比一份食谱的两个版本，每个改动的词都被高亮",
+    imageAlt: "手边：文本 A 和文本 B 并排",
     openGraphLocale: "zh_CN",
   },
 };
@@ -28,15 +23,15 @@ const metadataByLocale = {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f2ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#13120f" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f8f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1e20" },
   ],
 };
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
-  const { title, description, imageAlt, openGraphLocale } =
-    metadataByLocale[locale];
+  const { title, description } = translations[locale];
+  const { imageAlt, openGraphLocale } = sharingByLocale[locale];
   const image = { url: "/og-image.png", width: 1200, height: 630, alt: imageAlt };
 
   return {
@@ -76,7 +71,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getRequestLocale();
   const theme = await getRequestTheme();
-  const { title, description } = metadataByLocale[locale];
+  const { title, description } = translations[locale];
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebApplication",

@@ -33,7 +33,7 @@ The Worker's settings are in `wrangler.jsonc`. `vinext-cloudflare deploy` refuse
 
 ## Architecture
 
-This is a single-page text diff tool built on vinext, which provides the Next.js App Router API on top of Vite, and deployed to Cloudflare Workers. All diffing happens in the browser.
+This is 手边 (At Hand), a single-page text diff tool built on vinext, which provides the Next.js App Router API on top of Vite, and deployed to Cloudflare Workers. All diffing happens in the browser.
 
 ### Request path and headers
 
@@ -47,7 +47,7 @@ Both are rendered on the server so the page doesn't flicker on load:
 - `app/layout.tsx` sets `<html lang>` and `data-theme`, then passes the initial values to the client through `app/locale-provider.tsx` and `app/theme-provider.tsx`.
 - `app/page.tsx` reads them with `useSyncExternalStore`, using the context value as the server snapshot to avoid hydration mismatches.
 
-The UI strings live in the `translations` object in `app/page.tsx`. The page title and description also appear in `metadataByLocale` in `app/layout.tsx`. Both have `en` and `zh-CN` entries, and both must stay in sync.
+All strings live in the `translations` object in `app/translations.ts`, with `en` and `zh-CN` entries. `app/layout.tsx` takes the page title and description from there. The texts are peers: say "Text A", "Text B" and "difference", never old/new or before/after.
 
 `htmlLimitedBots` in `next.config.ts` keeps the title, canonical link and sharing metadata in `<head>`. Without it, vinext streams them into `<body>`.
 
@@ -58,13 +58,15 @@ The UI strings live in the `translations` object in `app/page.tsx`. The page tit
    - otherwise unique-line anchors (patience-style) with recursion between them;
    - otherwise a bounded Myers diff, falling back to all-removed/all-added.
 2. **`buildRows`** groups each run of removed and added lines and aligns them into side-by-side `DiffRow`s by line similarity (`alignChangedRows`). The alignment uses a full DP for small runs, then a banded DP, then a greedy pass.
-3. **`inlineDiff`** highlights changes within each paired row:
+3. **`inlineDiff`** highlights changes within each paired row. It returns exact marks for each side (`left`, `right`) and `parts`, which pairs both sides' text by whole tokens:
    - Tokens come from `splitTokens`: words, whitespace runs, and single characters for Han, Kana and punctuation.
    - Whitespace and case that the options ignore must never be highlighted.
    - When a single word mostly survives a change, the highlight is refined to individual graphemes with `graphemeDiff`.
 4. **`computeDiff`** bundles the rows, inline segments, statistics and character counts. This is what the UI and the worker consume.
 
 The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't use `array.push(...items)` on results: spreading more than about 120k items overflows the call stack. Use the `appendAll` helper instead.
+
+`lib/merge.ts` builds on the rows. `buildMergeDocument` numbers the differences: stretches within a line, with close ones joined, and runs of whole lines that only one text has. `mergeTexts` assembles the merged text from the side chosen for each difference. Choosing one side throughout must give exactly that text. `markParts` maps the exact marks back onto the differences.
 
 `lib/patch.ts` turns the rows into a unified patch. When whitespace or case is ignored, its context lines come from Text A so the patch still applies to Text A.
 
@@ -73,6 +75,15 @@ The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't us
 - `lib/text-file.ts` decodes opened and dropped files. It returns null for binary files.
 - `lib/saved-texts.ts` keeps the texts in `localStorage`, only while the "Keep text" option is on. The entry's existence is what records that the option is on.
 - Changes the browser's own undo can't restore (clearing, opening a file) go through `replaceTexts` in `app/page.tsx`, which offers an undo toast.
+
+### Screens
+
+`app/page.tsx` holds the texts, the settings and the choices, and shows one of two screens:
+
+- **Input.** Two halves with an editor each. Pasting or opening the second text shows the result.
+- **Result** (`app/result-screen.tsx`). A list of differences, the content (`app/diff-content.tsx`) as one merged reading text or side by side, and the dock for choosing Text A or Text B. Keys: `j`/`k` move, `1`/`2` choose.
+
+Choices are stored together with the texts and options they belong to, so they come back when a cleared text is restored.
 
 ### Keeping the UI responsive
 
@@ -83,8 +94,8 @@ The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't us
 
   The worker file uses relative imports only.
 - **Folding.** `lib/diff-view.ts` turns rows into display items, replacing long unchanged runs with fold markers. Folding turns on automatically above `AUTO_FOLD_ROW_THRESHOLD` rows.
-- **Rendering.** `app/page.tsx` renders the display items in batches of `RENDER_BATCH_SIZE` through the memoized `DiffTable`, so a keystroke doesn't re-render the result.
-- **Narrow screens.** Screens up to 760px wide (`NARROW_SCREEN_QUERY`) get a single unified column instead of side-by-side panes.
+- **Rendering.** `app/result-screen.tsx` renders the display items in batches of `RENDER_BATCH_SIZE`. The rows in `app/diff-content.tsx` are memoized with plain props, so moving to another difference or choosing a side re-renders only the affected rows.
+- **Narrow screens.** Side by side becomes a single unified column on screens up to 760px wide (`NARROW_SCREEN_QUERY`).
 
 ### Styling
 
@@ -93,6 +104,8 @@ The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't us
 - Light values are defined on `:root`.
 - Dark values appear twice: once inside `@media (prefers-color-scheme: dark)` for `:root:not([data-theme="light"])`, and once for `:root[data-theme="dark"]`. Update both blocks together.
 - Component rules must use tokens. A test fails if a hex color appears outside the token blocks.
+- Text A is always underlined with dashes and Text B with a solid line, so they can be told apart without color.
+- Headings use a subset of Noto Serif SC in `app/fonts/`, which holds only the characters listed in `app/globals.css`. The Content Security Policy blocks hosted fonts.
 - The Tailwind `dark:` variant is redefined in the same file to follow these rules.
 
 Only `sonner` remains from shadcn in `components/ui/`. It is vendored, and some lint rules are relaxed for it. The page's own controls are plain buttons styled in `app/globals.css`.
@@ -103,5 +116,5 @@ The tests use `node:test`.
 
 - **Loading TypeScript.** Test files load `.ts` modules through Vite's `ssrLoadModule`, because Node 22.13 can't strip types. Each such file needs its own HMR port (24679, 24680, …).
 - **Rendered page.** `tests/rendered-html.test.mjs` runs the built Worker in Node, so it replaces the `cloudflare:workers` module with an empty one. Its requests need a browser user agent, because vinext streams the metadata for clients that send none.
-- **Source-text tests.** `tests/diff-layout.test.mjs` and `tests/localization.test.mjs` assert on the source text of `app/page.tsx`, `app/layout.tsx` and `app/globals.css` with regexes. Renaming identifiers or classes they mention breaks them, so update them along with the code.
-- **Fuzz tests.** The fuzz tests in `tests/diff-engine.test.mjs` use fixed seeds, so their failures reproduce.
+- **Source-text tests.** `tests/diff-layout.test.mjs` and `tests/localization.test.mjs` assert on the source text of the files in `app/` with regexes. Renaming identifiers or classes they mention breaks them, so update them along with the code.
+- **Fuzz tests.** The fuzz tests in `tests/diff-engine.test.mjs` and `tests/merge.test.mjs` use fixed seeds, so their failures reproduce.
