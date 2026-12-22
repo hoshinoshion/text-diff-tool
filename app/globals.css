@@ -51,27 +51,32 @@
   --text-placeholder: #b3ac9e;
   --hover-bg: #efeadf;
   --pressed-bg: #e6e0d2;
-  --shadow-color: rgb(60 48 20 / 7%);
-  --removed-text: #b23a2e;
-  --removed-line-bg: #fbece7;
-  --removed-gutter-bg: #f7e1da;
-  --removed-token-bg: #f2c3b8;
-  --removed-token-text: #7a1f16;
-  --added-text: #1f7552;
-  --added-line-bg: #e9f4ec;
-  --added-gutter-bg: #dcede2;
-  --added-token-bg: #b6e0c6;
-  --added-token-text: #0f4f35;
+  --shadow-color: rgb(60 48 20 / 8%);
+  --removed-text: #a84a32;
+  --removed-line-bg: #fbefe8;
+  --removed-edge: #dd9a80;
+  --removed-token-bg: #f3cdbb;
+  --removed-token-text: #6f2a17;
+  --added-text: #2f6f57;
+  --added-line-bg: #ebf4ed;
+  --added-edge: #82b89b;
+  --added-token-bg: #c0dfcb;
+  --added-token-text: #174a36;
   --stripe-a: #faf7f0;
   --stripe-b: #f2eee4;
   --fold-bg: #f6f2e9;
   --fold-hover-bg: #eee8db;
+  --logo-tile: #1c1a16;
+  --logo-stroke: #fffdf8;
+  --logo-top: #efbfa8;
+  --logo-middle: #b3d9c1;
   --chart-1: #f54900;
   --chart-2: #009689;
   --chart-3: #104e64;
   --chart-4: #ffb900;
   --chart-5: #fe9a00;
   --radius: 0.625rem;
+  --font-heading: "Shoubian Serif", var(--font-serif);
   --sidebar: #faf7f0;
   --sidebar-foreground: #1c1a16;
   --sidebar-primary: #1c1a16;
@@ -120,18 +125,19 @@
     --shadow-color: rgb(0 0 0 / 35%);
     --removed-text: #f09a8c;
     --removed-line-bg: #2e1d19;
-    --removed-gutter-bg: #36211c;
+    --removed-edge: #a65d49;
     --removed-token-bg: #6a2e25;
     --removed-token-text: #ffe1da;
     --added-text: #82d3a6;
     --added-line-bg: #172820;
-    --added-gutter-bg: #1b3026;
+    --added-edge: #4a8a69;
     --added-token-bg: #245a40;
     --added-token-text: #d6f5e3;
     --stripe-a: #1b1a16;
     --stripe-b: #201e19;
     --fold-bg: #1f1d18;
     --fold-hover-bg: #29261f;
+    --logo-tile: #2b2822;
   }
 }
 
@@ -171,18 +177,28 @@
   --shadow-color: rgb(0 0 0 / 35%);
   --removed-text: #f09a8c;
   --removed-line-bg: #2e1d19;
-  --removed-gutter-bg: #36211c;
+  --removed-edge: #a65d49;
   --removed-token-bg: #6a2e25;
   --removed-token-text: #ffe1da;
   --added-text: #82d3a6;
   --added-line-bg: #172820;
-  --added-gutter-bg: #1b3026;
+  --added-edge: #4a8a69;
   --added-token-bg: #245a40;
   --added-token-text: #d6f5e3;
   --stripe-a: #1b1a16;
   --stripe-b: #201e19;
   --fold-bg: #1f1d18;
   --fold-hover-bg: #29261f;
+  --logo-tile: #2b2822;
+}
+
+/* A subset of Noto Serif SC with only the interface's headings, so they look
+   the same on every system. See "Styling" in CLAUDE.md before changing them. */
+@font-face {
+  font-family: "Shoubian Serif";
+  src: url("/fonts/shoubian-serif.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
 }
 
 @custom-variant dark {
@@ -576,7 +592,7 @@ textarea:focus-visible {
 .masthead {
   width: min(1440px, calc(100% - 64px));
   margin: 0 auto;
-  min-height: 64px;
+  min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -586,36 +602,39 @@ textarea:focus-visible {
 .wordmark {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: var(--font-heading);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
 }
 
-.wordmark-glyph {
-  width: 26px;
-  height: 26px;
-  box-sizing: border-box;
-  padding: 0 6px;
-  border-radius: 7px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  background: var(--ink);
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.wordmark-glyph span {
-  height: 3px;
-  border-radius: 2px;
-  background: var(--removed-token-bg);
+.logo-tile {
+  fill: var(--logo-tile);
 }
 
-.wordmark-glyph span + span {
-  width: 70%;
-  background: var(--added-token-bg);
+.logo-top {
+  stroke: var(--logo-top);
+}
+
+.logo-middle {
+  stroke: var(--logo-middle);
+}
+
+.logo-stem {
+  stroke: var(--logo-stroke);
 }
 
 .masthead-actions {
@@ -691,17 +710,16 @@ textarea:focus-visible {
 }
 
 .intro {
-  padding: 28px 0 20px;
+  padding: 20px 0 18px;
 }
 
 .intro h1 {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 30px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.015em;
 }
 
 /* Editors */
@@ -712,9 +730,9 @@ textarea:focus-visible {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 1px 2px var(--shadow-color), 0 18px 40px -24px var(--shadow-color);
+  box-shadow: 0 1px 2px var(--shadow-color), 0 24px 48px -28px var(--shadow-color), 0 6px 16px -10px var(--shadow-color);
 }
 
 .sheet {
@@ -727,14 +745,14 @@ textarea:focus-visible {
 
 .sheet:first-child,
 .sheet:first-child textarea {
-  border-top-left-radius: 13px;
-  border-bottom-left-radius: 13px;
+  border-top-left-radius: 15px;
+  border-bottom-left-radius: 15px;
 }
 
 .sheet-after,
 .sheet-after textarea {
-  border-top-right-radius: 13px;
-  border-bottom-right-radius: 13px;
+  border-top-right-radius: 15px;
+  border-bottom-right-radius: 15px;
 }
 
 .sheet.is-drop-target textarea {
@@ -742,8 +760,8 @@ textarea:focus-visible {
 }
 
 .sheet-heading {
-  min-height: 48px;
-  padding: 0 10px 0 20px;
+  min-height: 52px;
+  padding: 0 12px 0 24px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -758,19 +776,28 @@ textarea:focus-visible {
   padding-left: 32px;
 }
 
-.sheet-label {
+/* Names a side by letter as well as color. */
+.side-badge {
+  width: 20px;
+  height: 20px;
   flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.sheet-before .sheet-label {
-  background: var(--removed-text);
+.side-badge-a {
+  color: var(--removed-token-text);
+  background: var(--removed-token-bg);
 }
 
-.sheet-after .sheet-label {
-  background: var(--added-text);
+.side-badge-b {
+  color: var(--added-token-text);
+  background: var(--added-token-bg);
 }
 
 .sheet-count {
@@ -791,11 +818,11 @@ textarea:focus-visible {
   display: block;
   resize: vertical;
   width: 100%;
-  height: clamp(240px, 40vh, 440px);
+  height: clamp(320px, 48vh, 640px);
   min-height: 160px;
-  max-height: min(760px, calc(100vh - 160px));
+  max-height: max(320px, calc(100vh - 140px));
   box-sizing: border-box;
-  padding: 18px 20px;
+  padding: 20px 24px;
   border: 0;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
@@ -803,8 +830,8 @@ textarea:focus-visible {
   color: var(--text-body);
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.75;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
 }
@@ -819,7 +846,11 @@ textarea:focus-visible {
 
 .sheet textarea:focus-visible {
   outline: 0;
-  background: var(--paper-sunk);
+}
+
+/* The whole card marks the focus, so the text never changes background. */
+.sheets:has(textarea:focus-visible) {
+  border-color: var(--text-faint);
 }
 
 .swap-button {
@@ -827,8 +858,8 @@ textarea:focus-visible {
   top: 9px;
   left: 50%;
   z-index: 1;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   translate: -50% 0;
   border: 1px solid var(--rule);
@@ -838,7 +869,10 @@ textarea:focus-visible {
   color: var(--text-muted);
   background: var(--paper);
   cursor: pointer;
-  transition: transform 160ms ease;
+  transition:
+    transform 160ms ease,
+    color 120ms ease,
+    background-color 120ms ease;
 }
 
 .swap-button:hover {
@@ -852,7 +886,7 @@ textarea:focus-visible {
 }
 
 .compare-options {
-  margin-top: 14px;
+  margin-top: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -925,14 +959,14 @@ textarea:focus-visible {
 /* Changes */
 
 .changes {
-  margin-top: 48px;
+  margin-top: 40px;
   padding-bottom: 24px;
 }
 
 .changes-heading {
   margin-bottom: 14px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 24px;
@@ -940,7 +974,7 @@ textarea:focus-visible {
 
 .changes-title {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px 18px;
 }
@@ -948,35 +982,26 @@ textarea:focus-visible {
 .changes-title h2 {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
 }
 
 .change-summary {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
 .tally {
-  font-family: var(--font-mono);
-  font-weight: 700;
-}
-
-.tally-removed {
-  color: var(--removed-text);
-}
-
-.tally-added {
-  color: var(--added-text);
-}
-
-.tally-total {
-  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .changes-pending {
@@ -1015,33 +1040,45 @@ textarea:focus-visible {
   background: var(--hover-bg);
 }
 
-.toggle-box {
-  width: 15px;
-  height: 15px;
+.toggle-switch {
+  width: 26px;
+  height: 16px;
+  flex: none;
   box-sizing: border-box;
-  border: 1.5px solid var(--text-faint);
-  border-radius: 4px;
-  display: grid;
-  place-items: center;
-  color: transparent;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--text-placeholder);
+  transition: background-color 140ms ease;
+}
+
+.toggle-switch::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--paper);
+  transition: translate 140ms ease;
 }
 
 .toggle[aria-pressed="true"] {
   color: var(--ink);
 }
 
-.toggle[aria-pressed="true"] .toggle-box {
-  color: var(--ink-inverse);
-  border-color: var(--ink);
+.toggle[aria-pressed="true"] .toggle-switch {
   background: var(--ink);
+}
+
+.toggle[aria-pressed="true"] .toggle-switch::before {
+  translate: 10px 0;
 }
 
 .diff-frame {
   overflow: hidden;
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 1px 2px var(--shadow-color), 0 18px 40px -24px var(--shadow-color);
+  box-shadow: 0 1px 2px var(--shadow-color), 0 24px 48px -28px var(--shadow-color), 0 6px 16px -10px var(--shadow-color);
 }
 
 .legend {
@@ -1076,6 +1113,14 @@ textarea:focus-visible {
   background: linear-gradient(90deg, var(--removed-token-bg) 50%, var(--added-token-bg) 50%);
 }
 
+/* Shares a line with the jump buttons above it. */
+.change-nav + .legend {
+  min-height: 38px;
+  margin-top: -38px;
+  padding-right: 170px;
+  align-items: center;
+}
+
 /* Stays in view while a long result scrolls past. */
 .change-nav {
   position: sticky;
@@ -1083,6 +1128,8 @@ textarea:focus-visible {
   z-index: 1;
   width: fit-content;
   margin: 12px 0 0 auto;
+  min-height: 38px;
+  box-sizing: border-box;
   padding: 3px 4px 3px 14px;
   border: 1px solid var(--rule);
   border-radius: 999px;
@@ -1119,7 +1166,7 @@ textarea:focus-visible {
 .diff-cell {
   min-width: 0;
   display: grid;
-  grid-template-columns: 48px 22px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   align-items: stretch;
   color: var(--text-body);
   background: var(--paper);
@@ -1160,18 +1207,18 @@ textarea:focus-visible {
 
 .diff-pane .diff-cell {
   min-width: 0;
-  grid-template-columns: 48px 22px max-content;
+  grid-template-columns: 56px max-content;
 }
 
 .line-number,
 .line-marker,
 .diff-cell code,
 .unified-line code {
-  min-height: 28px;
+  min-height: 30px;
   box-sizing: border-box;
   padding-top: 5px;
   padding-bottom: 5px;
-  line-height: 18px;
+  line-height: 20px;
 }
 
 .line-number,
@@ -1181,7 +1228,7 @@ textarea:focus-visible {
 }
 
 .line-number {
-  padding-right: 12px;
+  padding-right: 16px;
   justify-content: flex-end;
   color: var(--text-faint);
   font-family: var(--font-mono);
@@ -1205,7 +1252,7 @@ textarea:focus-visible {
   padding-left: 2px;
   padding-right: 16px;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .wrap-lines .diff-cell code,
@@ -1231,22 +1278,20 @@ textarea:focus-visible {
 }
 
 .diff-cell-left.diff-cell-changed.has-line .line-number,
-.unified-line-removed .line-number {
-  background: var(--removed-gutter-bg);
+.unified-line-removed .line-number:first-child {
+  box-shadow: inset 3px 0 var(--removed-edge);
 }
 
 .diff-cell-right.diff-cell-changed.has-line .line-number,
-.unified-line-added .line-number {
-  background: var(--added-gutter-bg);
+.unified-line-added .line-number:first-child {
+  box-shadow: inset 3px 0 var(--added-edge);
 }
 
-.diff-cell-left.diff-cell-changed .line-marker,
 .diff-cell-left.diff-cell-changed .line-number,
 .unified-line-removed .line-marker {
   color: var(--removed-text);
 }
 
-.diff-cell-right.diff-cell-changed .line-marker,
 .diff-cell-right.diff-cell-changed .line-number,
 .unified-line-added .line-marker {
   color: var(--added-text);
@@ -1344,7 +1389,6 @@ textarea:focus-visible {
   display: grid;
   grid-template-columns: 38px 38px 20px minmax(0, 1fr);
   color: var(--text-body);
-  background: var(--paper);
 }
 
 .no-wrap-lines .unified-line {
@@ -1370,9 +1414,9 @@ textarea:focus-visible {
 
 .empty-state strong {
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .empty-state p {
@@ -1419,7 +1463,7 @@ textarea:focus-visible {
   }
 
   .intro {
-    padding: 16px 0;
+    padding: 12px 0 14px;
   }
 
   .intro h1 {
@@ -1432,7 +1476,7 @@ textarea:focus-visible {
 
   .sheet:first-child,
   .sheet:first-child textarea {
-    border-radius: 13px 13px 0 0;
+    border-radius: 15px 15px 0 0;
   }
 
   .sheet:first-child textarea {
@@ -1441,7 +1485,7 @@ textarea:focus-visible {
 
   .sheet-after,
   .sheet-after textarea {
-    border-radius: 0 0 13px 13px;
+    border-radius: 0 0 15px 15px;
   }
 
   .sheet-after {
@@ -1458,9 +1502,9 @@ textarea:focus-visible {
 
   .sheet textarea,
   .sheet-after textarea {
-    height: 200px;
+    height: clamp(220px, 34vh, 320px);
     min-height: 120px;
-    max-height: 60vh;
+    max-height: 70vh;
     padding: 14px 16px;
   }
 
@@ -1470,7 +1514,7 @@ textarea:focus-visible {
     top: auto;
     left: auto;
     translate: none;
-    margin: -15px auto;
+    margin: -17px auto;
   }
 
   .swap-button:active {

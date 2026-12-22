@@ -60,10 +60,10 @@ async function renderPage(headers = {}) {
 test("renders English when the browser does not request Chinese", async () => {
   const html = await renderPage();
   assert.match(html, /<html[^>]+lang=["']en["']/i);
-  assert.match(html, /<title>Diff — Compare Two Texts<\/title>/i);
+  assert.match(html, /<title>手边 — Compare Two Texts<\/title>/i);
   assert.match(
     html,
-    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']Paste two versions of any text and see exactly what changed, line by line and word by word\. Runs entirely in your browser\.["'])[^>]*>/i,
+    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']Paste two texts and see exactly where they differ, line by line and word by word\. Runs entirely in your browser\.["'])[^>]*>/i,
   );
   assert.doesNotMatch(html, /\bname=["']codex-preview["']/i);
 });
@@ -74,10 +74,10 @@ test("server-renders Chinese for a Chinese browser", async () => {
   });
 
   assert.match(html, /<html[^>]+lang=["']zh-CN["']/i);
-  assert.match(html, /<title>Diff · 文本对比<\/title>/i);
+  assert.match(html, /<title>手边 · 文本对比<\/title>/i);
   assert.match(
     html,
-    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']粘贴两个版本的文本，逐行、逐词标出改动。全部在浏览器本地完成，内容不会上传。["'])[^>]*>/i,
+    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']粘贴两段文本，逐行、逐词标出差异。全部在浏览器本地完成，内容不会上传。["'])[^>]*>/i,
   );
   assert.match(html, />文本对比</);
   assert.doesNotMatch(html, /<html[^>]+lang=["']en["']/i);
@@ -90,7 +90,7 @@ test("manual language cookie overrides the browser language", async () => {
   });
 
   assert.match(html, /<html[^>]+lang=["']en["']/i);
-  assert.match(html, /<title>Diff — Compare Two Texts<\/title>/i);
+  assert.match(html, /<title>手边 — Compare Two Texts<\/title>/i);
 });
 
 test("sends security headers that keep pasted text in the browser", async () => {

@@ -1,8 +1,8 @@
 [简体中文](README.zh-CN.md)
 
-# Text Diff Tool
+# 手边 (Shoubian)
 
-A fast, privacy-friendly, side-by-side text comparison tool that runs entirely in the browser. Paste the original and revised text to see aligned line-level changes and precise inline highlights in real time.
+A fast, privacy-friendly, side-by-side text comparison tool that runs entirely in the browser. Paste two texts to see aligned line-level changes and precise inline highlights in real time.
 
 Production URL: [diff.hoshinoshion.com](https://diff.hoshinoshion.com)
 
@@ -16,7 +16,7 @@ Production URL: [diff.hoshinoshion.com](https://diff.hoshinoshion.com)
 - Unchanged lines collapse around each change (automatic for long results, with a switch)
 - Two whitespace options: ignore changes in the amount of whitespace (`git diff -b`) or ignore all whitespace (`git diff -w`)
 - Optional case-insensitive comparison
-- Buttons that jump to the previous or next change
+- Buttons that jump to the previous or next difference
 - Open or drop text files (UTF-8, UTF-16 and, in the Chinese interface, GBK/GB18030); drop two files at once to fill both sides
 - Copy or download the result as a unified patch
 - Undo for clearing the text or opening a file

@@ -86,6 +86,12 @@ The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't us
 - **Rendering.** `app/page.tsx` renders the display items in batches of `RENDER_BATCH_SIZE` through the memoized `DiffTable`, so a keystroke doesn't re-render the result.
 - **Narrow screens.** Screens up to 760px wide (`NARROW_SCREEN_QUERY`) get a single unified column instead of side-by-side panes.
 
+### Wording and logo
+
+The page compares two equal texts, A and B, not an old and a new version, so UI strings say "difference", never "change". The `removed`/`added` names in the code and tokens stand for sides A and B.
+
+`LogoMark` in `app/page.tsx` and `public/favicon.svg` hold the same drawing. `public/apple-touch-icon.png` and `public/og-image.png` are rendered from it.
+
 ### Styling
 
 `app/globals.css` uses plain class names and color tokens:
@@ -93,6 +99,7 @@ The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't us
 - Light values are defined on `:root`.
 - Dark values appear twice: once inside `@media (prefers-color-scheme: dark)` for `:root:not([data-theme="light"])`, and once for `:root[data-theme="dark"]`. Update both blocks together.
 - Component rules must use tokens. A test fails if a hex color appears outside the token blocks.
+- Headings and the 手边 wordmark use `--font-heading`, a self-hosted subset of Noto Serif SC in `public/fonts/`. It holds printable ASCII and only the Chinese characters that the current headings use. A heading with a new character needs a new subset (`pyftsubset` on the weight 600 instance), or that character falls back to a system font.
 - The Tailwind `dark:` variant is redefined in the same file to follow these rules.
 
 Only `sonner` remains from shadcn in `components/ui/`. It is vendored, and some lint rules are relaxed for it. The page's own controls are plain buttons styled in `app/globals.css`.

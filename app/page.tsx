@@ -113,9 +113,9 @@ Let it cool before slicing.`,
 
 const translations = {
   en: {
-    title: "Diff — Compare Two Texts",
+    title: "手边 — Compare Two Texts",
     description:
-      "Paste two versions of any text and see exactly what changed, line by line and word by word. Runs entirely in your browser.",
+      "Paste two texts and see exactly where they differ, line by line and word by word. Runs entirely in your browser.",
     headline: "Compare text",
     privacy: "Your text never leaves this browser.",
     languageLabel: "Language",
@@ -124,8 +124,8 @@ const translations = {
     workspaceLabel: "Compare texts",
     before: "Text A",
     after: "Text B",
-    beforePlaceholder: "Paste the earlier version…",
-    afterPlaceholder: "Paste the newer version…",
+    beforePlaceholder: "Paste text or drop a file…",
+    afterPlaceholder: "Paste text or drop a file…",
     clearBefore: "Clear Text A",
     clearAfter: "Clear Text B",
     copyBefore: "Copy Text A",
@@ -150,11 +150,11 @@ const translations = {
       "It is too large, or your browser blocks storage. It won’t be kept after a reload.",
     copyPatch: "Copy as patch",
     downloadPatch: "Download patch",
-    changeNavigation: "Jump between changes",
-    previousChange: "Previous change",
-    nextChange: "Next change",
+    changeNavigation: "Jump between differences",
+    previousChange: "Previous difference",
+    nextChange: "Next difference",
     changeCount: (count: number) =>
-      `${count.toLocaleString("en")} ${count === 1 ? "change" : "changes"}`,
+      `${count.toLocaleString("en")} ${count === 1 ? "difference" : "differences"}`,
     whitespace: "Whitespace",
     whitespaceExact: "Exact",
     whitespaceExactTitle: "Every space and tab counts",
@@ -163,16 +163,16 @@ const translations = {
       "Treat runs of spaces and tabs as one and ignore trailing spaces, like git diff -b",
     whitespaceAll: "Ignore all",
     whitespaceAllTitle: "Leave spaces and tabs out of the comparison, like git diff -w",
-    changes: "Changes",
-    changeSummaryLabel: "Change summary",
-    changedLineKey: "Changed line",
-    changedWordsKey: "Changed words",
+    changes: "Differences",
+    changeSummaryLabel: "Difference summary",
+    changedLineKey: "Lines that differ",
+    changedWordsKey: "Words that differ",
     wrapLines: "Wrap lines",
-    foldUnchanged: "Hide unchanged",
-    foldUnchangedTitle: "Keep only a few lines around each change",
+    foldUnchanged: "Hide matching",
+    foldUnchangedTitle: "Keep only a few lines around each difference",
     computing: "Comparing…",
     waiting: "Nothing to compare yet",
-    waitingDescription: "Paste text into both sides to see what changed.",
+    waitingDescription: "Paste text into both sides to compare.",
     identical: "No differences",
     identicalDescription: "Both sides match with the current settings.",
     copyFailure: "Couldn’t copy",
@@ -185,14 +185,14 @@ const translations = {
     changedLines: (count: number) =>
       `${count.toLocaleString("en")} ${count === 1 ? "line differs" : "lines differ"}`,
     showFolded: (count: number) =>
-      `Show ${count.toLocaleString("en")} unchanged ${count === 1 ? "line" : "lines"}`,
+      `Show ${count.toLocaleString("en")} matching ${count === 1 ? "line" : "lines"}`,
     showMore: (count: number) =>
       `Load more · ${count.toLocaleString("en")} ${count === 1 ? "row" : "rows"} left`,
   },
   "zh-CN": {
-    title: "Diff · 文本对比",
+    title: "手边 · 文本对比",
     description:
-      "粘贴两个版本的文本，逐行、逐词标出改动。全部在浏览器本地完成，内容不会上传。",
+      "粘贴两段文本，逐行、逐词标出差异。全部在浏览器本地完成，内容不会上传。",
     headline: "文本对比",
     privacy: "文本只在你的浏览器里处理，不会上传。",
     languageLabel: "语言",
@@ -201,8 +201,8 @@ const translations = {
     workspaceLabel: "文本对比",
     before: "文本 A",
     after: "文本 B",
-    beforePlaceholder: "粘贴较早的版本…",
-    afterPlaceholder: "粘贴较新的版本…",
+    beforePlaceholder: "粘贴文本，或拖入文件…",
+    afterPlaceholder: "粘贴文本，或拖入文件…",
     clearBefore: "清空文本 A",
     clearAfter: "清空文本 B",
     copyBefore: "复制文本 A",
@@ -226,9 +226,9 @@ const translations = {
     keepTextFailureDescription: "文本太大，或浏览器禁止了存储，刷新后不会保留。",
     copyPatch: "复制为 patch",
     downloadPatch: "下载 patch",
-    changeNavigation: "在改动间跳转",
-    previousChange: "上一处改动",
-    nextChange: "下一处改动",
+    changeNavigation: "在差异间跳转",
+    previousChange: "上一处差异",
+    nextChange: "下一处差异",
     changeCount: (count: number) => `共 ${count} 处`,
     whitespace: "空白字符",
     whitespaceExact: "严格比较",
@@ -237,16 +237,16 @@ const translations = {
     whitespaceAmountTitle: "连续空白视为一个，并忽略行尾空白（同 git diff -b）",
     whitespaceAll: "全部忽略",
     whitespaceAllTitle: "完全不比较空格和制表符（同 git diff -w）",
-    changes: "改动",
-    changeSummaryLabel: "改动统计",
-    changedLineKey: "改动的行",
-    changedWordsKey: "改动的词",
+    changes: "差异",
+    changeSummaryLabel: "差异统计",
+    changedLineKey: "不同的行",
+    changedWordsKey: "不同的词",
     wrapLines: "自动换行",
-    foldUnchanged: "隐藏未改动",
-    foldUnchangedTitle: "只保留每处改动附近的几行",
+    foldUnchanged: "隐藏相同行",
+    foldUnchangedTitle: "只保留每处差异附近的几行",
     computing: "对比中…",
     waiting: "还没有内容",
-    waitingDescription: "在上方两侧粘贴文本，改动会显示在这里。",
+    waitingDescription: "在上方两侧粘贴文本即可对比。",
     identical: "没有差异",
     identicalDescription: "在当前设置下，两侧内容完全相同。",
     copyFailure: "复制失败",
@@ -254,7 +254,7 @@ const translations = {
     textCount: (lines: number, characters: number) =>
       `${lines} 行 · ${characters} 字`,
     changedLines: (count: number) => `${count} 行不同`,
-    showFolded: (count: number) => `展开 ${count} 行未改动内容`,
+    showFolded: (count: number) => `展开 ${count} 行相同内容`,
     showMore: (count: number) => `继续加载（剩余 ${count} 行）`,
   },
 } satisfies Record<Locale, Record<string, unknown>>;
@@ -335,6 +335,18 @@ function useHydrated() {
   );
 }
 
+/** The character 手 drawn with rounded bars. Same drawing as public/favicon.svg. */
+function LogoMark() {
+  return (
+    <svg className="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <rect className="logo-tile" width="64" height="64" rx="16" />
+      <path className="logo-top" d="M42 14Q33 18 22 18" />
+      <path className="logo-middle" d="M19 28.5H45" />
+      <path className="logo-stem" d="M13.5 39H50.5M33 18V45Q33 51.5 25 50.5" />
+    </svg>
+  );
+}
+
 function TextSegments({ segments }: { segments: Segment[] }) {
   return segments.map((segment, index) => (
     <span key={`${segment.kind}-${index}`} className={`token-${segment.kind}`}>
@@ -365,7 +377,6 @@ function DiffLineCell({
   side: "left" | "right";
 }) {
   const line = row[side];
-  const marker = side === "left" ? "−" : "+";
 
   return (
     <div
@@ -375,9 +386,6 @@ function DiffLineCell({
       }`}
     >
       <span className="line-number">{line?.number ?? ""}</span>
-      <span className="line-marker" aria-hidden="true">
-        {row.kind === "changed" && line ? marker : ""}
-      </span>
       {line ? (
         <LineText text={line.text} segments={row.segments?.[side]} />
       ) : (
@@ -424,7 +432,7 @@ function UnifiedLine({
       <span className="line-number">{leftNumber ?? ""}</span>
       <span className="line-number">{rightNumber ?? ""}</span>
       <span className="line-marker" aria-hidden="true">
-        {kind === "removed" ? "−" : kind === "added" ? "+" : ""}
+        {kind === "removed" ? "A" : kind === "added" ? "B" : ""}
       </span>
       <LineText text={text} segments={segments} />
     </div>
@@ -644,9 +652,7 @@ function ToggleButton({
       title={title}
       onClick={onClick}
     >
-      <span className="toggle-box" aria-hidden="true">
-        <Check size={11} strokeWidth={3} />
-      </span>
+      <span className="toggle-switch" aria-hidden="true" />
       {label}
     </button>
   );
@@ -1150,12 +1156,9 @@ export default function Home() {
       }}
     >
       <header className="masthead">
-        <div className="wordmark">
-          <span className="wordmark-glyph" aria-hidden="true">
-            <span />
-            <span />
-          </span>
-          diff
+        <div className="wordmark" lang="zh-CN">
+          <LogoMark />
+          手边
         </div>
         <div className="masthead-actions">
           <div className="language-switch" role="group" aria-label={t.languageLabel}>
@@ -1203,7 +1206,9 @@ export default function Home() {
               {...sheetDropHandlers("left")}
             >
               <div className="sheet-heading">
-                <span className="sheet-label" aria-hidden="true" />
+                <span className="side-badge side-badge-a" aria-hidden="true">
+                  A
+                </span>
                 <span className="sheet-count">
                   <CountLabel count={result?.leftCount} t={t} />
                 </span>
@@ -1264,7 +1269,9 @@ export default function Home() {
               {...sheetDropHandlers("right")}
             >
               <div className="sheet-heading">
-                <span className="sheet-label" aria-hidden="true" />
+                <span className="side-badge side-badge-b" aria-hidden="true">
+                  B
+                </span>
                 <span className="sheet-count">
                   <CountLabel count={result?.rightCount} t={t} />
                 </span>
@@ -1364,9 +1371,15 @@ export default function Home() {
               <h2>{t.changes}</h2>
               {changedRows > 0 ? (
                 <div className="change-summary" aria-label={t.changeSummaryLabel}>
-                  <span className="tally tally-removed">−{result?.removedLines ?? 0}</span>
-                  <span className="tally tally-added">+{result?.addedLines ?? 0}</span>
-                  <span className="tally-total">{t.changedLines(changedRows)}</span>
+                  <span>{t.changedLines(changedRows)}</span>
+                  <span className="tally">
+                    <span className="side-badge side-badge-a">A</span>
+                    {result?.removedLines ?? 0}
+                  </span>
+                  <span className="tally">
+                    <span className="side-badge side-badge-b">B</span>
+                    {result?.addedLines ?? 0}
+                  </span>
                 </div>
               ) : null}
               {pending && result ? (
