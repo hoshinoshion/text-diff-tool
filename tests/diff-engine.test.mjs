@@ -23,6 +23,7 @@ const {
   countText,
   graphemeDiff,
   inlineDiff,
+  normalizeLine,
   splitGraphemes,
 } =
   await vite.ssrLoadModule("/lib/diff.ts");
@@ -605,4 +606,60 @@ test("computes statistics, counts, and inline segments together", () => {
   assert.equal(result.rows[0].segments, null);
   assert.equal(changedText(result.rows[1].segments.left, "removed"), "old");
   assert.equal(changedText(result.rows[1].segments.right, "added"), "new");
+});
+
+test("does not highlight whitespace that the comparison ignores", () => {
+  const spaced = inlineDiff("foo( a, b ) + 1", "foo(a,b) + 2", "all");
+  assert.equal(changedText(spaced.left, "removed"), "1");
+  assert.equal(changedText(spaced.right, "added"), "2");
+
+  const joined = inlineDiff("foo bar 1", "foobar 2", "all");
+  assert.equal(changedText(joined.left, "removed"), "1");
+  assert.equal(changedText(joined.right, "added"), "2");
+
+  const trailing = inlineDiff("abc 1  ", "abc 2", "amount");
+  assert.equal(changedText(trailing.left, "removed"), "1");
+  assert.equal(changedText(trailing.right, "added"), "2");
+
+  // A space that appears or disappears still counts in "amount" mode.
+  const added = inlineDiff("foobar", "foo bar", "amount");
+  assert.notEqual(changedText(added.right, "added"), "");
+});
+
+test("can ignore letter case for lines and inline highlights", () => {
+  assert.equal(computeDiff("Hello\nÀB", "hello\nàb", "none").changedRows, 2);
+  assert.equal(computeDiff("Hello\nÀB", "hello\nàb", "none", true).changedRows, 0);
+
+  const { left, right } = inlineDiff("Hello World one", "hello world two", "none", true);
+  assert.equal(changedText(left, "removed"), "one");
+  assert.equal(changedText(right, "added"), "two");
+});
+
+test("inline segments keep the full text and mark every real change", () => {
+  const random = createRandom(0x5e6);
+  const pieces = ["a", "B", "b", "ab", " ", "  ", "\t", "中", ",", "é"];
+  const make = () =>
+    Array.from({ length: Math.floor(random() * 9) }, () =>
+      pieces[Math.floor(random() * pieces.length)],
+    ).join("");
+
+  for (let run = 0; run < 1_500; run += 1) {
+    const left = make();
+    const right = make();
+    for (const whitespace of ["none", "amount", "all"]) {
+      for (const ignoreCase of [false, true]) {
+        const segments = inlineDiff(left, right, whitespace, ignoreCase);
+        const context = JSON.stringify({ left, right, whitespace, ignoreCase });
+        assert.equal(segments.left.map((part) => part.text).join(""), left, context);
+        assert.equal(segments.right.map((part) => part.text).join(""), right, context);
+        const highlighted = [...segments.left, ...segments.right].some(
+          (part) => part.kind !== "same",
+        );
+        const equal =
+          normalizeLine(left, whitespace, ignoreCase) ===
+          normalizeLine(right, whitespace, ignoreCase);
+        assert.equal(highlighted, !equal, context);
+      }
+    }
+  }
 });

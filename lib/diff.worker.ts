@@ -5,9 +5,13 @@ export type DiffRequest = {
   leftText: string;
   rightText: string;
   whitespace: WhitespaceMode;
+  ignoreCase: boolean;
 };
 
 self.onmessage = (event: MessageEvent<DiffRequest>) => {
-  const { id, leftText, rightText, whitespace } = event.data;
-  self.postMessage({ id, result: computeDiff(leftText, rightText, whitespace) });
+  const { id, leftText, rightText, whitespace, ignoreCase } = event.data;
+  self.postMessage({
+    id,
+    result: computeDiff(leftText, rightText, whitespace, ignoreCase),
+  });
 };

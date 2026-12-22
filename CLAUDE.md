@@ -49,17 +49,26 @@ The UI strings live in the `translations` object in `app/page.tsx`. The page tit
 
 ### Diff pipeline (`lib/diff.ts`)
 
-1. **`buildLineOperations`** compares normalized lines: NFC, plus the whitespace modes `none`, `amount` (like `git diff -b`) and `all` (like `git diff -w`). It trims the common prefix and suffix, then picks a method by size:
+1. **`buildLineOperations`** compares normalized lines: NFC, plus the whitespace modes `none`, `amount` (like `git diff -b`) and `all` (like `git diff -w`), and optionally lowercased. It trims the common prefix and suffix, then picks a method by size:
    - exact LCS when the table fits under `EXACT_LINE_DIFF_CELL_LIMIT`;
    - otherwise unique-line anchors (patience-style) with recursion between them;
    - otherwise a bounded Myers diff, falling back to all-removed/all-added.
 2. **`buildRows`** groups each run of removed and added lines and aligns them into side-by-side `DiffRow`s by line similarity (`alignChangedRows`). The alignment uses a full DP for small runs, then a banded DP, then a greedy pass.
 3. **`inlineDiff`** highlights changes within each paired row:
    - Tokens come from `splitTokens`: words, whitespace runs, and single characters for Han, Kana and punctuation.
+   - Whitespace and case that the options ignore must never be highlighted.
    - When a single word mostly survives a change, the highlight is refined to individual graphemes with `graphemeDiff`.
 4. **`computeDiff`** bundles the rows, inline segments, statistics and character counts. This is what the UI and the worker consume.
 
 The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't use `array.push(...items)` on results: spreading more than about 120k items overflows the call stack. Use the `appendAll` helper instead.
+
+`lib/patch.ts` turns the rows into a unified patch. When whitespace or case is ignored, its context lines come from Text A so the patch still applies to Text A.
+
+### Files and saved text
+
+- `lib/text-file.ts` decodes opened and dropped files. It returns null for binary files.
+- `lib/saved-texts.ts` keeps the texts in `localStorage`, only while the "Keep text" option is on. The entry's existence is what records that the option is on.
+- Changes the browser's own undo can't restore (clearing, opening a file) go through `replaceTexts` in `app/page.tsx`, which offers an undo toast.
 
 ### Keeping the UI responsive
 

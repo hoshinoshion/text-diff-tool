@@ -60,3 +60,14 @@ export function buildDisplayItems(
 
   return items;
 }
+
+/** Row index where each run of changed rows starts. */
+export function findChangeStarts(rows: DiffRow[]) {
+  const starts: number[] = [];
+  rows.forEach((row, index) => {
+    if (row.kind === "changed" && rows[index - 1]?.kind !== "changed") {
+      starts.push(index);
+    }
+  });
+  return starts;
+}

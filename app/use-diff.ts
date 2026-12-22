@@ -14,6 +14,7 @@ type DiffInput = {
   leftText: string;
   rightText: string;
   whitespace: WhitespaceMode;
+  ignoreCase: boolean;
 };
 
 type WorkerResponse = { id: number; result: DiffResult };
@@ -32,12 +33,13 @@ export function useDiff(
   leftText: string,
   rightText: string,
   whitespace: WhitespaceMode,
+  ignoreCase: boolean,
 ) {
   const runInline =
     leftText.length + rightText.length <= SYNC_DIFF_CHARACTER_LIMIT;
   const inlineResult = useMemo(
-    () => (runInline ? computeDiff(leftText, rightText, whitespace) : null),
-    [runInline, leftText, rightText, whitespace],
+    () => (runInline ? computeDiff(leftText, rightText, whitespace, ignoreCase) : null),
+    [runInline, leftText, rightText, whitespace, ignoreCase],
   );
   const [workerState, setWorkerState] = useState<
     (DiffInput & { result: DiffResult }) | null
@@ -46,15 +48,20 @@ export function useDiff(
   const workerBusy = useRef(false);
   const latestRequest = useRef(0);
 
+  // Drop the last large result once the input is small, so that a later large
+  // input shows the loading state instead of an unrelated old diff.
+  if (runInline && workerState) setWorkerState(null);
+
   useEffect(() => {
+    const id = (latestRequest.current += 1);
     if (runInline) return;
 
-    const id = (latestRequest.current += 1);
     const finish = (result: DiffResult) => {
       if (id !== latestRequest.current) return;
-      setWorkerState({ leftText, rightText, whitespace, result });
+      setWorkerState({ leftText, rightText, whitespace, ignoreCase, result });
     };
-    const computeHere = () => finish(computeDiff(leftText, rightText, whitespace));
+    const computeHere = () =>
+      finish(computeDiff(leftText, rightText, whitespace, ignoreCase));
 
     const timer = window.setTimeout(() => {
       // A worker cannot be interrupted, so replace one that is still busy
@@ -81,11 +88,11 @@ export function useDiff(
         if (worker.current === currentWorker) worker.current = null;
         computeHere();
       };
-      currentWorker.postMessage({ id, leftText, rightText, whitespace });
+      currentWorker.postMessage({ id, leftText, rightText, whitespace, ignoreCase });
     }, WORKER_DEBOUNCE_MS);
 
     return () => window.clearTimeout(timer);
-  }, [runInline, leftText, rightText, whitespace]);
+  }, [runInline, leftText, rightText, whitespace, ignoreCase]);
 
   useEffect(
     () => () => {
@@ -98,7 +105,8 @@ export function useDiff(
   const workerIsCurrent =
     workerState?.leftText === leftText &&
     workerState.rightText === rightText &&
-    workerState.whitespace === whitespace;
+    workerState.whitespace === whitespace &&
+    workerState.ignoreCase === ignoreCase;
 
   return {
     // While a worker request is pending, keep showing the previous result.

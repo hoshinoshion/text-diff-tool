@@ -150,8 +150,16 @@ export function splitLines(text: string) {
   return text.replace(/\r\n?/g, "\n").split("\n");
 }
 
-export function normalizeLine(line: string, whitespace: WhitespaceMode) {
-  const normalized = line.normalize("NFC");
+function foldCase(text: string, ignoreCase: boolean) {
+  return ignoreCase ? text.toLowerCase() : text;
+}
+
+export function normalizeLine(
+  line: string,
+  whitespace: WhitespaceMode,
+  ignoreCase = false,
+) {
+  const normalized = foldCase(line.normalize("NFC"), ignoreCase);
   // "amount" matches `git diff -b`: runs of whitespace compare equal and
   // trailing whitespace is ignored. "all" matches `git diff -w`.
   if (whitespace === "amount") return normalized.replace(/\s+/g, " ").trimEnd();
@@ -508,11 +516,16 @@ export function buildLineOperations(
   leftText: string,
   rightText: string,
   whitespace: WhitespaceMode,
+  ignoreCase = false,
 ) {
   const left = splitLines(leftText);
   const right = splitLines(rightText);
-  const leftNormalized = left.map((line) => normalizeLine(line, whitespace));
-  const rightNormalized = right.map((line) => normalizeLine(line, whitespace));
+  const leftNormalized = left.map((line) =>
+    normalizeLine(line, whitespace, ignoreCase),
+  );
+  const rightNormalized = right.map((line) =>
+    normalizeLine(line, whitespace, ignoreCase),
+  );
   const operations: LineOperation[] = [];
 
   diffLineRange(
@@ -966,8 +979,14 @@ export function buildRows(
   leftText: string,
   rightText: string,
   whitespace: WhitespaceMode,
+  ignoreCase = false,
 ) {
-  const operations = buildLineOperations(leftText, rightText, whitespace);
+  const operations = buildLineOperations(
+    leftText,
+    rightText,
+    whitespace,
+    ignoreCase,
+  );
   const rows: DiffRow[] = [];
   let index = 0;
 
@@ -1168,12 +1187,16 @@ function diffSequence(
 export type InlineSegments = { left: Segment[]; right: Segment[] };
 
 /** Character-level diff of two strings, using graphemes as the unit. */
-export function graphemeDiff(leftText: string, rightText: string): InlineSegments {
+export function graphemeDiff(
+  leftText: string,
+  rightText: string,
+  ignoreCase = false,
+): InlineSegments {
   const leftGraphemes = splitGraphemes(leftText);
   const rightGraphemes = splitGraphemes(rightText);
   const edits = diffSequence(
-    leftGraphemes.map((part) => part.normalize("NFC")),
-    rightGraphemes.map((part) => part.normalize("NFC")),
+    leftGraphemes.map((part) => foldCase(part.normalize("NFC"), ignoreCase)),
+    rightGraphemes.map((part) => foldCase(part.normalize("NFC"), ignoreCase)),
   );
   const left: Segment[] = [];
   const right: Segment[] = [];
@@ -1247,64 +1270,147 @@ function sharesMostOfWord(leftText: string, rightText: string) {
   return (prefixLength + suffixLength) * 2 >= Math.max(left.length, right.length);
 }
 
+// "foo bar" and "foobar" split into different words, so when all whitespace is
+// ignored, the leading words of a change that spell the same text are unchanged.
+function countEqualPrefixTokens(left: string[], right: string[]) {
+  let leftText = "";
+  let rightText = "";
+  let leftCount = 0;
+  let rightCount = 0;
+  let equal = { left: 0, right: 0 };
+
+  while (true) {
+    if (leftText.length <= rightText.length) {
+      if (leftCount === left.length) break;
+      leftText += left[leftCount];
+      leftCount += 1;
+    } else {
+      if (rightCount === right.length) break;
+      rightText += right[rightCount];
+      rightCount += 1;
+    }
+    if (!leftText.startsWith(rightText) && !rightText.startsWith(leftText)) break;
+    if (leftText === rightText) equal = { left: leftCount, right: rightCount };
+  }
+
+  return equal;
+}
+
+/** Collects one side's segments, marking ignored whitespace as unchanged. */
+function createSideWriter(tokens: Token[]) {
+  const segments: Segment[] = [];
+  let position = 0;
+  const skipTo = (index: number) => {
+    for (; position < index; position += 1) {
+      appendSegment(segments, { kind: "same", text: tokens[position].text });
+    }
+  };
+
+  return {
+    segments,
+    write(index: number, parts: Segment[]) {
+      skipTo(index);
+      for (const part of parts) appendSegment(segments, part);
+      position = index + 1;
+    },
+    finish: () => skipTo(tokens.length),
+  };
+}
+
 /**
  * Highlights changes within a pair of lines word by word. Chinese and
- * Japanese text is compared character by character.
+ * Japanese text is compared character by character. Differences that the
+ * whitespace and case options ignore are not highlighted.
  */
 export function inlineDiff(
   leftText: string,
   rightText: string,
   whitespace: WhitespaceMode = "none",
+  ignoreCase = false,
 ): InlineSegments {
   const leftTokens = splitTokens(leftText);
   const rightTokens = splitTokens(rightText);
+  const comparedIndexes = (tokens: Token[]) =>
+    Array.from(tokens.keys()).filter((index) => {
+      if (tokens[index].kind !== "space") return true;
+      if (whitespace === "all") return false;
+      return whitespace === "none" || index < tokens.length - 1;
+    });
   const tokenKey = (token: Token) =>
-    token.kind === "space" && whitespace !== "none" ? " " : token.text.normalize("NFC");
-  const edits = diffSequence(leftTokens.map(tokenKey), rightTokens.map(tokenKey));
-  const left: Segment[] = [];
-  const right: Segment[] = [];
-  let removed: Token[] = [];
-  let added: Token[] = [];
+    token.kind === "space" && whitespace !== "none"
+      ? " "
+      : foldCase(token.text.normalize("NFC"), ignoreCase);
+  const leftIndexes = comparedIndexes(leftTokens);
+  const rightIndexes = comparedIndexes(rightTokens);
+  const leftKeys = leftIndexes.map((index) => tokenKey(leftTokens[index]));
+  const rightKeys = rightIndexes.map((index) => tokenKey(rightTokens[index]));
+  const left = createSideWriter(leftTokens);
+  const right = createSideWriter(rightTokens);
+  // Positions in leftIndexes and rightIndexes.
+  let removed: number[] = [];
+  let added: number[] = [];
+
+  const writeLeft = (position: number, kind: "same" | "removed") => {
+    const index = leftIndexes[position];
+    left.write(index, [{ kind, text: leftTokens[index].text }]);
+  };
+  const writeRight = (position: number, kind: "same" | "added") => {
+    const index = rightIndexes[position];
+    right.write(index, [{ kind, text: rightTokens[index].text }]);
+  };
 
   const flushChange = () => {
+    if (whitespace === "all" && removed.length && added.length) {
+      const equal = countEqualPrefixTokens(
+        removed.map((position) => leftKeys[position]),
+        added.map((position) => rightKeys[position]),
+      );
+      for (const position of removed.slice(0, equal.left)) writeLeft(position, "same");
+      for (const position of added.slice(0, equal.right)) writeRight(position, "same");
+      removed = removed.slice(equal.left);
+      added = added.slice(equal.right);
+    }
+
+    const leftIndex = leftIndexes[removed[0]];
+    const rightIndex = rightIndexes[added[0]];
     if (
       removed.length === 1 &&
       added.length === 1 &&
-      removed[0].kind === "word" &&
-      added[0].kind === "word" &&
-      sharesMostOfWord(removed[0].text, added[0].text)
+      leftTokens[leftIndex].kind === "word" &&
+      rightTokens[rightIndex].kind === "word" &&
+      sharesMostOfWord(leftKeys[removed[0]], rightKeys[added[0]])
     ) {
-      const refined = graphemeDiff(removed[0].text, added[0].text);
-      for (const segment of refined.left) appendSegment(left, segment);
-      for (const segment of refined.right) appendSegment(right, segment);
+      const refined = graphemeDiff(
+        leftTokens[leftIndex].text,
+        rightTokens[rightIndex].text,
+        ignoreCase,
+      );
+      left.write(leftIndex, refined.left);
+      right.write(rightIndex, refined.right);
     } else {
-      appendSegment(left, {
-        kind: "removed",
-        text: removed.map((token) => token.text).join(""),
-      });
-      appendSegment(right, {
-        kind: "added",
-        text: added.map((token) => token.text).join(""),
-      });
+      for (const position of removed) writeLeft(position, "removed");
+      for (const position of added) writeRight(position, "added");
     }
     removed = [];
     added = [];
   };
 
-  for (const edit of edits) {
+  for (const edit of diffSequence(leftKeys, rightKeys)) {
     if (edit.kind === "same") {
       flushChange();
-      appendSegment(left, { kind: "same", text: leftTokens[edit.leftIndex].text });
-      appendSegment(right, { kind: "same", text: rightTokens[edit.rightIndex].text });
+      writeLeft(edit.leftIndex, "same");
+      writeRight(edit.rightIndex, "same");
     } else if (edit.kind === "removed") {
-      removed.push(leftTokens[edit.leftIndex]);
+      removed.push(edit.leftIndex);
     } else {
-      added.push(rightTokens[edit.rightIndex]);
+      added.push(edit.rightIndex);
     }
   }
   flushChange();
+  left.finish();
+  right.finish();
 
-  return { left, right };
+  return { left: left.segments, right: right.segments };
 }
 
 export type TextCount = { lines: number; characters: number };
@@ -1325,11 +1431,12 @@ export function computeDiff(
   leftText: string,
   rightText: string,
   whitespace: WhitespaceMode,
+  ignoreCase = false,
 ): DiffResult {
   let removedLines = 0;
   let addedLines = 0;
   let changedRows = 0;
-  const rows = buildRows(leftText, rightText, whitespace).map(
+  const rows = buildRows(leftText, rightText, whitespace, ignoreCase).map(
     (row): DetailedRow => {
       if (row.kind === "changed") {
         changedRows += 1;
@@ -1341,7 +1448,7 @@ export function computeDiff(
         ...row,
         segments:
           row.kind === "changed" && row.left && row.right
-            ? inlineDiff(row.left.text, row.right.text, whitespace)
+            ? inlineDiff(row.left.text, row.right.text, whitespace, ignoreCase)
             : null,
       };
     },

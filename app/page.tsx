@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type DragEvent,
   memo,
   useCallback,
   useEffect,
@@ -12,8 +13,13 @@ import {
 import {
   ArrowLeftRight,
   Check,
+  ChevronDown,
   ChevronsUpDown,
+  ChevronUp,
   Copy,
+  Download,
+  FileDiff,
+  FolderOpen,
   LoaderCircle,
   Moon,
   RotateCcw,
@@ -35,6 +41,7 @@ import {
 import {
   AUTO_FOLD_ROW_THRESHOLD,
   buildDisplayItems,
+  findChangeStarts,
   type DisplayItem,
 } from "@/lib/diff-view";
 import {
@@ -43,6 +50,15 @@ import {
   LANGUAGE_STORAGE_KEY,
   type Locale,
 } from "@/lib/locale";
+import { buildPatch } from "@/lib/patch";
+import {
+  forgetSavedTexts,
+  readSavedTexts,
+  SAVED_TEXTS_KEY,
+  saveTexts,
+  type Texts,
+} from "@/lib/saved-texts";
+import { decodeTextFile, MAX_TEXT_FILE_BYTES } from "@/lib/text-file";
 import { THEME_COOKIE_KEY, type Theme } from "@/lib/theme";
 
 const LANGUAGE_CHANGE_EVENT = "text-diff-tool-language-change";
@@ -52,9 +68,13 @@ const NARROW_SCREEN_QUERY = "(max-width: 760px)";
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
 // Rendering is the slow part for huge results, so rows appear in batches.
 const RENDER_BATCH_SIZE = 1_500;
+const SAVE_DEBOUNCE_MS = 300;
+const UNDO_TOAST_ID = "undo-replaced-text";
+const UNDO_TOAST_MS = 10_000;
+const PATCH_FILE_NAME = "changes.patch";
 let sessionLocale: Locale | null = null;
 
-const PRESET_TEXTS: Record<Locale, { left: string; right: string }> = {
+const PRESET_TEXTS: Record<Locale, Texts> = {
   en: {
     left: `Lemon Pound Cake
 
@@ -112,6 +132,29 @@ const translations = {
     copyAfter: "Copy Text B",
     swap: "Swap Text A and Text B",
     startOver: "Start over",
+    openBefore: "Open a file as Text A",
+    openAfter: "Open a file as Text B",
+    cleared: "Text cleared",
+    fileOpened: (name: string) => `Opened ${name}`,
+    undo: "Undo",
+    fileFailure: "Couldn’t open the file",
+    fileNotText: (name: string) => `${name} doesn’t look like a text file.`,
+    fileTooLarge: (name: string) => `${name} is larger than 5 MB.`,
+    ignoreCase: "Ignore case",
+    ignoreCaseTitle: "Treat uppercase and lowercase letters as equal",
+    keepText: "Keep text",
+    keepTextTitle:
+      "Save both texts in this browser so they survive a reload. Turning this off deletes the saved copy.",
+    keepTextFailure: "Couldn’t save the text",
+    keepTextFailureDescription:
+      "It is too large, or your browser blocks storage. It won’t be kept after a reload.",
+    copyPatch: "Copy as patch",
+    downloadPatch: "Download patch",
+    changeNavigation: "Jump between changes",
+    previousChange: "Previous change",
+    nextChange: "Next change",
+    changeCount: (count: number) =>
+      `${count.toLocaleString("en")} ${count === 1 ? "change" : "changes"}`,
     whitespace: "Whitespace",
     whitespaceExact: "Exact",
     whitespaceExactTitle: "Every space and tab counts",
@@ -131,7 +174,7 @@ const translations = {
     waiting: "Nothing to compare yet",
     waitingDescription: "Paste text into both sides to see what changed.",
     identical: "No differences",
-    identicalDescription: "Both sides match with the current whitespace setting.",
+    identicalDescription: "Both sides match with the current settings.",
     copyFailure: "Couldn’t copy",
     clipboardPermission:
       "Your browser blocked clipboard access. Select the text and copy it by hand.",
@@ -166,6 +209,27 @@ const translations = {
     copyAfter: "复制文本 B",
     swap: "对调文本 A 和文本 B",
     startOver: "全部清空",
+    openBefore: "打开文件到文本 A",
+    openAfter: "打开文件到文本 B",
+    cleared: "已清空",
+    fileOpened: (name: string) => `已打开 ${name}`,
+    undo: "撤销",
+    fileFailure: "无法打开文件",
+    fileNotText: (name: string) => `${name} 不是文本文件。`,
+    fileTooLarge: (name: string) => `${name} 超过 5 MB。`,
+    ignoreCase: "忽略大小写",
+    ignoreCaseTitle: "大写和小写字母视为相同",
+    keepText: "保留文本",
+    keepTextTitle:
+      "把两侧文本保存在这个浏览器里，刷新后仍在。关闭后会删除已保存的内容。",
+    keepTextFailure: "无法保存文本",
+    keepTextFailureDescription: "文本太大，或浏览器禁止了存储，刷新后不会保留。",
+    copyPatch: "复制为 patch",
+    downloadPatch: "下载 patch",
+    changeNavigation: "在改动间跳转",
+    previousChange: "上一处改动",
+    nextChange: "下一处改动",
+    changeCount: (count: number) => `共 ${count} 处`,
     whitespace: "空白字符",
     whitespaceExact: "严格比较",
     whitespaceExactTitle: "每个空格和制表符都参与比较",
@@ -184,7 +248,7 @@ const translations = {
     waiting: "还没有内容",
     waitingDescription: "在上方两侧粘贴文本，改动会显示在这里。",
     identical: "没有差异",
-    identicalDescription: "在当前空白字符设置下，两侧内容完全相同。",
+    identicalDescription: "在当前设置下，两侧内容完全相同。",
     copyFailure: "复制失败",
     clipboardPermission: "浏览器未允许访问剪贴板，请手动选中文本复制。",
     textCount: (lines: number, characters: number) =>
@@ -291,12 +355,21 @@ function LineText({
   );
 }
 
-function DiffLineCell({ row, side }: { row: DetailedRow; side: "left" | "right" }) {
+function DiffLineCell({
+  row,
+  rowIndex,
+  side,
+}: {
+  row: DetailedRow;
+  rowIndex: number;
+  side: "left" | "right";
+}) {
   const line = row[side];
   const marker = side === "left" ? "−" : "+";
 
   return (
     <div
+      data-row={rowIndex}
       className={`diff-cell diff-cell-${side} diff-cell-${row.kind} ${
         line ? "has-line" : "empty-line"
       }`}
@@ -332,12 +405,14 @@ function FoldButton({
 }
 
 function UnifiedLine({
+  rowIndex,
   kind,
   leftNumber,
   rightNumber,
   text,
   segments,
 }: {
+  rowIndex: number;
   kind: "same" | "removed" | "added";
   leftNumber: number | null;
   rightNumber: number | null;
@@ -345,7 +420,7 @@ function UnifiedLine({
   segments: Segment[] | null | undefined;
 }) {
   return (
-    <div className={`unified-line unified-line-${kind}`}>
+    <div data-row={rowIndex} className={`unified-line unified-line-${kind}`}>
       <span className="line-number">{leftNumber ?? ""}</span>
       <span className="line-number">{rightNumber ?? ""}</span>
       <span className="line-marker" aria-hidden="true">
@@ -356,10 +431,11 @@ function UnifiedLine({
   );
 }
 
-function UnifiedRow({ row }: { row: DetailedRow }) {
+function UnifiedRow({ row, rowIndex }: { row: DetailedRow; rowIndex: number }) {
   if (row.kind === "same") {
     return (
       <UnifiedLine
+        rowIndex={rowIndex}
         kind="same"
         leftNumber={row.left?.number ?? null}
         rightNumber={row.right?.number ?? null}
@@ -373,6 +449,7 @@ function UnifiedRow({ row }: { row: DetailedRow }) {
     <>
       {row.left ? (
         <UnifiedLine
+          rowIndex={rowIndex}
           kind="removed"
           leftNumber={row.left.number}
           rightNumber={null}
@@ -382,6 +459,7 @@ function UnifiedRow({ row }: { row: DetailedRow }) {
       ) : null}
       {row.right ? (
         <UnifiedLine
+          rowIndex={rowIndex}
           kind="added"
           leftNumber={null}
           rightNumber={row.right.number}
@@ -456,7 +534,11 @@ const DiffTable = memo(function DiffTable({
           <div className="unified-content">
             {items.map((item) =>
               item.type === "row" ? (
-                <UnifiedRow key={itemKey(item)} row={rows[item.index]} />
+                <UnifiedRow
+                  key={itemKey(item)}
+                  row={rows[item.index]}
+                  rowIndex={item.index}
+                />
               ) : (
                 <div className="unified-fold" key={itemKey(item)}>
                   {foldButton(item)}
@@ -481,8 +563,8 @@ const DiffTable = memo(function DiffTable({
                   className={`diff-row diff-row-${rows[item.index].kind}`}
                   key={itemKey(item)}
                 >
-                  <DiffLineCell row={rows[item.index]} side="left" />
-                  <DiffLineCell row={rows[item.index]} side="right" />
+                  <DiffLineCell row={rows[item.index]} rowIndex={item.index} side="left" />
+                  <DiffLineCell row={rows[item.index]} rowIndex={item.index} side="right" />
                 </div>
               ) : (
                 <div className="diff-fold-row" key={itemKey(item)}>
@@ -513,7 +595,11 @@ const DiffTable = memo(function DiffTable({
                         className={`diff-pane-row diff-row-${rows[item.index].kind}`}
                         key={itemKey(item)}
                       >
-                        <DiffLineCell row={rows[item.index]} side={side} />
+                        <DiffLineCell
+                          row={rows[item.index]}
+                          rowIndex={item.index}
+                          side={side}
+                        />
                       </div>
                     ) : (
                       <div className="diff-fold-row" key={itemKey(item)}>
@@ -534,6 +620,97 @@ const DiffTable = memo(function DiffTable({
 
 function CountLabel({ count, t }: { count: TextCount | undefined; t: Translation }) {
   return <span>{count ? t.textCount(count.lines, count.characters) : "…"}</span>;
+}
+
+function ToggleButton({
+  label,
+  title,
+  pressed,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  title?: string;
+  pressed: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      className="toggle"
+      aria-pressed={pressed}
+      title={title}
+      onClick={onClick}
+    >
+      <span className="toggle-box" aria-hidden="true">
+        <Check size={11} strokeWidth={3} />
+      </span>
+      {label}
+    </button>
+  );
+}
+
+function OpenFileButton({
+  label,
+  disabled,
+  onOpen,
+}: {
+  label: string;
+  disabled: boolean;
+  onOpen: (file: File) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+
+  return (
+    <>
+      <button
+        className="icon-button"
+        type="button"
+        onClick={() => input.current?.click()}
+        disabled={disabled}
+        aria-label={label}
+        title={label}
+      >
+        <FolderOpen size={15} />
+      </button>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          // Lets the same file be picked again.
+          event.target.value = "";
+          if (file) onOpen(file);
+        }}
+      />
+    </>
+  );
+}
+
+function carriesFiles(event: DragEvent<HTMLElement>) {
+  return event.dataTransfer.types.includes("Files");
+}
+
+/** Scrolls to a result row and briefly outlines it. */
+function revealRow(rowIndex: number) {
+  const cells = document.querySelectorAll<HTMLElement>(`[data-row="${rowIndex}"]`);
+  if (!cells.length) return;
+  window.scrollBy({
+    top: cells[0].getBoundingClientRect().top - window.innerHeight / 3,
+  });
+  for (const cell of cells) {
+    cell.animate(
+      [
+        { boxShadow: "inset 0 0 0 2px var(--ring)" },
+        { boxShadow: "inset 0 0 0 2px var(--ring)", offset: 0.6 },
+        { boxShadow: "inset 0 0 0 2px transparent" },
+      ],
+      { duration: 1_200 },
+    );
+  }
 }
 
 export default function Home() {
@@ -560,9 +737,14 @@ export default function Home() {
     isNarrowScreen,
     () => false,
   );
-  const [editedTexts, setEditedTexts] = useState<{
-    left: string;
-    right: string;
+  const [editedTexts, setEditedTexts] = useState<Texts | null>(null);
+  const [keepText, setKeepText] = useState(false);
+  const [savedTextsChecked, setSavedTextsChecked] = useState(false);
+  const [ignoreCase, setIgnoreCase] = useState(false);
+  const [dropTarget, setDropTarget] = useState<"left" | "right" | null>(null);
+  const [visitedChange, setVisitedChange] = useState<{
+    rows: DetailedRow[];
+    index: number;
   } | null>(null);
   const [whitespace, setWhitespace] = useState<WhitespaceMode>("none");
   const [wrapLines, setWrapLines] = useState(true);
@@ -571,17 +753,30 @@ export default function Home() {
     () => new Set(),
   );
   const [renderLimit, setRenderLimit] = useState(RENDER_BATCH_SIZE);
-  const [copied, setCopied] = useState<"left" | "right" | null>(null);
+  const [copied, setCopied] = useState<"left" | "right" | "patch" | null>(null);
   const copiedTimer = useRef<number | undefined>(undefined);
   const [editorHeight, setEditorHeight] = useState<number | null>(null);
   const preferredEditorHeight = useRef<number | null>(null);
   const resizingViewport = useRef(false);
   const leftEditor = useRef<HTMLTextAreaElement>(null);
   const rightEditor = useRef<HTMLTextAreaElement>(null);
+  const syncedEditor = useRef<HTMLTextAreaElement | null>(null);
   const t = translations[locale];
   const { left: leftText, right: rightText } = editedTexts ?? PRESET_TEXTS[locale];
 
+  // Saved text can only be read in the browser, so it replaces the example
+  // right after hydration.
+  if (hydrated && !savedTextsChecked) {
+    setSavedTextsChecked(true);
+    const saved = readSavedTexts();
+    if (saved) {
+      setKeepText(true);
+      setEditedTexts(saved.texts);
+    }
+  }
+
   const setLeftText = (text: string) => {
+    toast.dismiss(UNDO_TOAST_ID);
     setEditedTexts((currentTexts) => ({
       left: text,
       right: (currentTexts ?? PRESET_TEXTS[locale]).right,
@@ -589,13 +784,19 @@ export default function Home() {
   };
 
   const setRightText = (text: string) => {
+    toast.dismiss(UNDO_TOAST_ID);
     setEditedTexts((currentTexts) => ({
       left: (currentTexts ?? PRESET_TEXTS[locale]).left,
       right: text,
     }));
   };
 
-  const { result, pending } = useDiff(leftText, rightText, whitespace);
+  const { result, pending } = useDiff(
+    leftText,
+    rightText,
+    whitespace,
+    ignoreCase,
+  );
   const rows = useMemo(() => result?.rows ?? [], [result]);
   const foldUnchanged = foldPreference ?? rows.length > AUTO_FOLD_ROW_THRESHOLD;
   const displayItems = useMemo(
@@ -607,6 +808,9 @@ export default function Home() {
     [displayItems, renderLimit],
   );
   const changedRows = result?.changedRows ?? 0;
+  const changeStarts = useMemo(() => findChangeStarts(rows), [rows]);
+  // A new result starts again from its first change.
+  const currentChange = visitedChange?.rows === rows ? visitedChange.index : null;
 
   const expandFold = useCallback((key: string) => {
     setExpandedFolds((current) => new Set(current).add(key));
@@ -615,6 +819,37 @@ export default function Home() {
   const showMoreRows = useCallback(() => {
     setRenderLimit((current) => current + RENDER_BATCH_SIZE);
   }, []);
+
+  useEffect(() => {
+    if (visitedChange) revealRow(findChangeStarts(visitedChange.rows)[visitedChange.index]);
+  }, [visitedChange]);
+
+  useEffect(() => {
+    if (!keepText) return;
+
+    const save = () => {
+      if (saveTexts(editedTexts)) return;
+      forgetSavedTexts();
+      setKeepText(false);
+      toast.error(t.keepTextFailure, {
+        description: t.keepTextFailureDescription,
+      });
+    };
+    // Turning the option off in another tab must not be undone by this one.
+    const handleStorage = (event: StorageEvent) => {
+      const removed = event.key === SAVED_TEXTS_KEY && event.newValue === null;
+      if (removed || event.key === null) setKeepText(false);
+    };
+
+    const timer = window.setTimeout(save, SAVE_DEBOUNCE_MS);
+    window.addEventListener("pagehide", save);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide", save);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [keepText, editedTexts, t.keepTextFailure, t.keepTextFailureDescription]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -704,19 +939,129 @@ export default function Home() {
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   };
 
+  const toggleKeepText = () => {
+    if (keepText) forgetSavedTexts();
+    setKeepText(!keepText);
+  };
+
+  /** Replaces text in a way the browser's own undo can't restore. */
+  const replaceTexts = (texts: Partial<Texts>, message: string) => {
+    const previousTexts = editedTexts;
+    setEditedTexts((currentTexts) => ({
+      ...(currentTexts ?? PRESET_TEXTS[locale]),
+      ...texts,
+    }));
+    toast(message, {
+      id: UNDO_TOAST_ID,
+      duration: UNDO_TOAST_MS,
+      action: { label: t.undo, onClick: () => setEditedTexts(previousTexts) },
+    });
+  };
+
+  const readFile = async (file: File) => {
+    if (file.size > MAX_TEXT_FILE_BYTES) {
+      toast.error(t.fileFailure, { description: t.fileTooLarge(file.name) });
+      return null;
+    }
+    try {
+      const text = decodeTextFile(new Uint8Array(await file.arrayBuffer()), locale);
+      if (text !== null) return text;
+      toast.error(t.fileFailure, { description: t.fileNotText(file.name) });
+    } catch {
+      toast.error(t.fileFailure);
+    }
+    return null;
+  };
+
+  const openFile = async (side: "left" | "right", file: File) => {
+    const text = await readFile(file);
+    if (text !== null) replaceTexts({ [side]: text }, t.fileOpened(file.name));
+  };
+
+  const openTwoFiles = async (leftFile: File, rightFile: File) => {
+    const left = await readFile(leftFile);
+    const right = await readFile(rightFile);
+    if (left === null || right === null) return;
+    replaceTexts(
+      { left, right },
+      t.fileOpened(`${leftFile.name}, ${rightFile.name}`),
+    );
+  };
+
+  const sheetDropHandlers = (side: "left" | "right") => ({
+    onDragOver: (event: DragEvent<HTMLElement>) => {
+      if (!hydrated || !carriesFiles(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.dataTransfer.dropEffect = "copy";
+      setDropTarget(side);
+    },
+    onDragLeave: (event: DragEvent<HTMLElement>) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && event.currentTarget.contains(next)) return;
+      setDropTarget(null);
+    },
+    onDrop: (event: DragEvent<HTMLElement>) => {
+      setDropTarget(null);
+      if (!hydrated || !carriesFiles(event)) return;
+      event.preventDefault();
+      const [first, second] = event.dataTransfer.files;
+      if (first && second) void openTwoFiles(first, second);
+      else if (first) void openFile(side, first);
+    },
+  });
+
+  const visitChange = (step: 1 | -1) => {
+    const count = changeStarts.length;
+    if (!count) return;
+    const index =
+      currentChange === null
+        ? step === 1
+          ? 0
+          : count - 1
+        : (currentChange + step + count) % count;
+    const position = displayItems.findIndex(
+      (item) => item.type === "row" && item.index === changeStarts[index],
+    );
+    setRenderLimit((current) =>
+      Math.max(
+        current,
+        Math.ceil((position + 1) / RENDER_BATCH_SIZE) * RENDER_BATCH_SIZE,
+      ),
+    );
+    setVisitedChange({ rows, index });
+  };
+
+  const downloadPatch = () => {
+    const url = URL.createObjectURL(
+      new Blob([buildPatch(leftText, rightText, rows)], { type: "text/x-diff" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = PATCH_FILE_NAME;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+  };
+
   const swapTexts = () => {
+    toast.dismiss(UNDO_TOAST_ID);
     setEditedTexts({ left: rightText, right: leftText });
   };
 
   const clearTexts = () => {
-    setEditedTexts({ left: "", right: "" });
+    if (leftText || rightText) replaceTexts({ left: "", right: "" }, t.cleared);
   };
 
-  const copyText = async (side: "left" | "right") => {
-    const text = side === "left" ? leftText : rightText;
+  const copyText = async (source: "left" | "right" | "patch") => {
+    const text =
+      source === "patch"
+        ? buildPatch(leftText, rightText, rows)
+        : source === "left"
+          ? leftText
+          : rightText;
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(side);
+      setCopied(source);
       window.clearTimeout(copiedTimer.current);
       copiedTimer.current = window.setTimeout(() => setCopied(null), 1200);
     } catch {
@@ -730,9 +1075,18 @@ export default function Home() {
     source: HTMLTextAreaElement,
     target: HTMLTextAreaElement | null,
   ) => {
+    // This scroll came from the other editor. Syncing it back would move that
+    // editor to a rounded position while the person is still scrolling it.
+    if (syncedEditor.current === source) {
+      syncedEditor.current = null;
+      return;
+    }
     if (!target || source.scrollHeight <= source.clientHeight) return;
     const progress = source.scrollTop / (source.scrollHeight - source.clientHeight);
+    const previousScrollTop = target.scrollTop;
     target.scrollTop = progress * (target.scrollHeight - target.clientHeight);
+    // Without movement no scroll event follows.
+    if (target.scrollTop !== previousScrollTop) syncedEditor.current = target;
   };
 
   const whitespaceOptions: Record<WhitespaceMode, { label: string; title: string }> = {
@@ -782,7 +1136,19 @@ export default function Home() {
   }
 
   return (
-    <main className="app-shell" data-hydrated={hydrated ? "true" : "false"}>
+    <main
+      className="app-shell"
+      data-hydrated={hydrated ? "true" : "false"}
+      // A file dropped beside the editors would replace the page.
+      onDragOver={(event) => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "none";
+      }}
+      onDrop={(event) => {
+        if (carriesFiles(event)) event.preventDefault();
+      }}
+    >
       <header className="masthead">
         <div className="wordmark">
           <span className="wordmark-glyph" aria-hidden="true">
@@ -832,13 +1198,21 @@ export default function Home() {
 
         <section className="compare" aria-label={t.workspaceLabel}>
           <div className="sheets">
-            <article className="sheet sheet-before">
+            <article
+              className={`sheet sheet-before ${dropTarget === "left" ? "is-drop-target" : ""}`}
+              {...sheetDropHandlers("left")}
+            >
               <div className="sheet-heading">
                 <span className="sheet-label" aria-hidden="true" />
                 <span className="sheet-count">
                   <CountLabel count={result?.leftCount} t={t} />
                 </span>
                 <span className="sheet-actions">
+                  <OpenFileButton
+                    label={t.openBefore}
+                    disabled={!hydrated}
+                    onOpen={(file) => void openFile("left", file)}
+                  />
                   <button
                     className="icon-button"
                     type="button"
@@ -852,7 +1226,7 @@ export default function Home() {
                   <button
                     className="icon-button"
                     type="button"
-                    onClick={() => setLeftText("")}
+                    onClick={() => replaceTexts({ left: "" }, t.cleared)}
                     disabled={!hydrated || !leftText}
                     aria-label={t.clearBefore}
                     title={t.clearBefore}
@@ -885,13 +1259,21 @@ export default function Home() {
               <ArrowLeftRight size={16} aria-hidden="true" />
             </button>
 
-            <article className="sheet sheet-after">
+            <article
+              className={`sheet sheet-after ${dropTarget === "right" ? "is-drop-target" : ""}`}
+              {...sheetDropHandlers("right")}
+            >
               <div className="sheet-heading">
                 <span className="sheet-label" aria-hidden="true" />
                 <span className="sheet-count">
                   <CountLabel count={result?.rightCount} t={t} />
                 </span>
                 <span className="sheet-actions">
+                  <OpenFileButton
+                    label={t.openAfter}
+                    disabled={!hydrated}
+                    onOpen={(file) => void openFile("right", file)}
+                  />
                   <button
                     className="icon-button"
                     type="button"
@@ -905,7 +1287,7 @@ export default function Home() {
                   <button
                     className="icon-button"
                     type="button"
-                    onClick={() => setRightText("")}
+                    onClick={() => replaceTexts({ right: "" }, t.cleared)}
                     disabled={!hydrated || !rightText}
                     aria-label={t.clearAfter}
                     title={t.clearAfter}
@@ -947,16 +1329,32 @@ export default function Home() {
                   </button>
                 ))}
               </div>
+              <ToggleButton
+                label={t.ignoreCase}
+                title={t.ignoreCaseTitle}
+                pressed={ignoreCase}
+                disabled={!hydrated}
+                onClick={() => setIgnoreCase(!ignoreCase)}
+              />
             </div>
-            <button
-              type="button"
-              disabled={!hydrated}
-              className="text-button"
-              onClick={clearTexts}
-            >
-              <RotateCcw size={14} aria-hidden="true" />
-              {t.startOver}
-            </button>
+            <div className="option-group">
+              <ToggleButton
+                label={t.keepText}
+                title={t.keepTextTitle}
+                pressed={keepText}
+                disabled={!hydrated}
+                onClick={toggleKeepText}
+              />
+              <button
+                type="button"
+                disabled={!hydrated}
+                className="text-button"
+                onClick={clearTexts}
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                {t.startOver}
+              </button>
+            </div>
           </div>
         </section>
 
@@ -979,38 +1377,77 @@ export default function Home() {
               ) : null}
             </div>
             <div className="view-options">
-              <button
-                type="button"
+              <ToggleButton
+                label={t.wrapLines}
+                pressed={wrapLines}
                 disabled={!hydrated}
-                className="toggle"
-                aria-pressed={wrapLines}
                 onClick={() => setWrapLines(!wrapLines)}
-              >
-                <span className="toggle-box" aria-hidden="true">
-                  <Check size={11} strokeWidth={3} />
-                </span>
-                {t.wrapLines}
-              </button>
-              <button
-                type="button"
-                disabled={!hydrated}
-                className="toggle"
-                aria-pressed={foldUnchanged}
+              />
+              <ToggleButton
+                label={t.foldUnchanged}
                 title={t.foldUnchangedTitle}
+                pressed={foldUnchanged}
+                disabled={!hydrated}
                 onClick={() => {
                   setFoldPreference(!foldUnchanged);
                   setExpandedFolds(new Set());
                 }}
+              />
+              {/* While a diff is pending, the rows don't match the text yet. */}
+              <button
+                type="button"
+                className="icon-button"
+                disabled={!hydrated || pending || changedRows === 0}
+                onClick={() => copyText("patch")}
+                aria-label={t.copyPatch}
+                title={t.copyPatch}
               >
-                <span className="toggle-box" aria-hidden="true">
-                  <Check size={11} strokeWidth={3} />
-                </span>
-                {t.foldUnchanged}
+                {copied === "patch" ? <Check size={15} /> : <FileDiff size={15} />}
+              </button>
+              <button
+                type="button"
+                className="icon-button"
+                disabled={!hydrated || pending || changedRows === 0}
+                onClick={downloadPatch}
+                aria-label={t.downloadPatch}
+                title={t.downloadPatch}
+              >
+                <Download size={15} />
               </button>
             </div>
           </div>
 
           <div className="diff-frame">{diffContent}</div>
+
+          {changeStarts.length > 1 ? (
+            <div className="change-nav" role="group" aria-label={t.changeNavigation}>
+              <span aria-live="polite">
+                {currentChange === null
+                  ? t.changeCount(changeStarts.length)
+                  : `${currentChange + 1} / ${changeStarts.length}`}
+              </span>
+              <button
+                type="button"
+                className="icon-button"
+                disabled={!hydrated}
+                onClick={() => visitChange(-1)}
+                aria-label={t.previousChange}
+                title={t.previousChange}
+              >
+                <ChevronUp size={17} />
+              </button>
+              <button
+                type="button"
+                className="icon-button"
+                disabled={!hydrated}
+                onClick={() => visitChange(1)}
+                aria-label={t.nextChange}
+                title={t.nextChange}
+              >
+                <ChevronDown size={17} />
+              </button>
+            </div>
+          ) : null}
 
           {changedRows > 0 ? (
             <div className="legend" aria-hidden="true">
