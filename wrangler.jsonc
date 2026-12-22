@@ -10,5 +10,7 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // Branch previews need this block, but no settings of their own.
+  "previews": {},
   "upload_source_maps": true
 }
