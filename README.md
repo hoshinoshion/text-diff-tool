@@ -1,30 +1,30 @@
 [简体中文](README.zh-CN.md)
 
-# Text Diff Tool
+# 手边 (Shoubian)
 
-A fast, privacy-friendly, side-by-side text comparison tool that runs entirely in the browser. Paste the original and revised text to see aligned line-level changes and precise inline highlights in real time.
+A fast, privacy-friendly, side-by-side text comparison tool that runs entirely in the browser. Paste two texts to see aligned line-level changes and precise inline highlights in real time.
 
 Production URL: [diff.hoshinoshion.com](https://diff.hoshinoshion.com)
 
 ## Features
 
-- Side-by-side editing with real-time comparison
+- Differences are marked in the two texts while you edit them
 - Reliable alignment for added, removed, and modified lines
 - Word-level inline highlighting for English and other spaced languages, character-level for Chinese and Japanese
 - Handles long documents, repeated lines, blank lines, trailing newlines, and Unicode text
 - Large inputs are compared in a Web Worker, so typing never waits for the diff
-- Unchanged lines collapse around each change (automatic for long results, with a switch)
+- Unchanged lines collapse around each change (with a switch)
 - Two whitespace options: ignore changes in the amount of whitespace (`git diff -b`) or ignore all whitespace (`git diff -w`)
 - Optional case-insensitive comparison
-- Buttons that jump to the previous or next change
+- Buttons that jump to the previous or next difference
 - Open or drop text files (UTF-8, UTF-16 and, in the Chinese interface, GBK/GB18030); drop two files at once to fill both sides
 - Copy or download the result as a unified patch
 - Undo for clearing the text or opening a file
 - Optionally keep the text in this browser across reloads (off by default)
 - Optional line wrapping
-- A single unified column on narrow screens
+- Stacked texts on narrow screens
 - Light and dark themes that follow the system or a manual choice
-- Synchronized editor heights, vertical scrolling, and result-pane horizontal scrolling
+- Matching lines stay side by side while both texts scroll together
 - English and Simplified Chinese interface
 - Automatic browser-language detection with a persistent manual language switch
 - Fully local text processing: pasted content is never uploaded, and the Content Security Policy blocks connections to every other origin except Cloudflare Web Analytics

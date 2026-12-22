@@ -60,10 +60,10 @@ async function renderPage(headers = {}) {
 test("renders English when the browser does not request Chinese", async () => {
   const html = await renderPage();
   assert.match(html, /<html[^>]+lang=["']en["']/i);
-  assert.match(html, /<title>Diff — Compare Two Texts<\/title>/i);
+  assert.match(html, /<title>手边 — Compare Two Texts<\/title>/i);
   assert.match(
     html,
-    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']Paste two versions of any text and see exactly what changed, line by line and word by word\. Runs entirely in your browser\.["'])[^>]*>/i,
+    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']Paste two texts and see exactly where they differ, line by line and word by word\. Runs entirely in your browser\.["'])[^>]*>/i,
   );
   assert.doesNotMatch(html, /\bname=["']codex-preview["']/i);
 });
@@ -74,10 +74,10 @@ test("server-renders Chinese for a Chinese browser", async () => {
   });
 
   assert.match(html, /<html[^>]+lang=["']zh-CN["']/i);
-  assert.match(html, /<title>Diff · 文本对比<\/title>/i);
+  assert.match(html, /<title>手边 · 文本对比<\/title>/i);
   assert.match(
     html,
-    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']粘贴两个版本的文本，逐行、逐词标出改动。全部在浏览器本地完成，内容不会上传。["'])[^>]*>/i,
+    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']粘贴两段文本，逐行、逐词标出差异。全部在浏览器本地完成，内容不会上传。["'])[^>]*>/i,
   );
   assert.match(html, />文本对比</);
   assert.doesNotMatch(html, /<html[^>]+lang=["']en["']/i);
@@ -90,7 +90,7 @@ test("manual language cookie overrides the browser language", async () => {
   });
 
   assert.match(html, /<html[^>]+lang=["']en["']/i);
-  assert.match(html, /<title>Diff — Compare Two Texts<\/title>/i);
+  assert.match(html, /<title>手边 — Compare Two Texts<\/title>/i);
 });
 
 test("sends security headers that keep pasted text in the browser", async () => {
@@ -129,7 +129,7 @@ test("server-renders the saved theme", async () => {
 
 test("controls stay disabled until the page hydrates", async () => {
   // Before React hydrates, buttons have no handlers and React overwrites
-  // anything typed into the editors, so a click on "Start over" used to be
+  // anything typed into the page, so a click on "Start over" used to be
   // silently lost on a slow load.
   const html = await renderPage();
   assert.match(html, /<main[^>]*\bdata-hydrated=["']false["']/i);
@@ -140,9 +140,14 @@ test("controls stay disabled until the page hydrates", async () => {
     assert.match(button, /\sdisabled(?:=["'][^"']*["'])?[\s>]/i, button);
   }
 
-  const textareas = html.match(/<textarea\b[^>]*>/gi) ?? [];
-  assert.equal(textareas.length, 2);
-  for (const textarea of textareas) {
-    assert.match(textarea, /\sreadonly(?:=["'][^"']*["'])?[\s>]/i, textarea);
-  }
+  // The editors only exist in the browser. Until then the text is read-only.
+  const texts = html.match(/<div\b[^>]*\brole=["']textbox["'][^>]*>/gi) ?? [];
+  assert.equal(texts.length, 2);
+  for (const text of texts) assert.match(text, /\baria-readonly=["']true["']/i, text);
+});
+
+test("server-renders both texts with their differences marked", async () => {
+  const html = await renderPage();
+  assert.match(html, /Lemon Pound Cake/);
+  assert.match(html, /<span class="cm-token-changed">175<\/span>/);
 });

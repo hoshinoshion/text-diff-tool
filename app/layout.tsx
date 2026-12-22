@@ -10,17 +10,17 @@ const SITE_URL = "https://diff.hoshinoshion.com";
 
 const metadataByLocale = {
   en: {
-    title: "Diff — Compare Two Texts",
+    title: "手边 — Compare Two Texts",
     description:
-      "Paste two versions of any text and see exactly what changed, line by line and word by word. Runs entirely in your browser.",
-    imageAlt: "Two versions of a recipe compared side by side, with each changed word highlighted",
+      "Paste two texts and see exactly where they differ, line by line and word by word. Runs entirely in your browser.",
+    imageAlt: "Two recipes compared side by side, with each differing word highlighted",
     openGraphLocale: "en_US",
   },
   "zh-CN": {
-    title: "Diff · 文本对比",
+    title: "手边 · 文本对比",
     description:
-      "粘贴两个版本的文本，逐行、逐词标出改动。全部在浏览器本地完成，内容不会上传。",
-    imageAlt: "并排对比一份食谱的两个版本，每个改动的词都被高亮",
+      "粘贴两段文本，逐行、逐词标出差异。全部在浏览器本地完成，内容不会上传。",
+    imageAlt: "并排对比两份食谱，每个不同的词都被高亮",
     openGraphLocale: "zh_CN",
   },
 };
@@ -28,8 +28,8 @@ const metadataByLocale = {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f2ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#13120f" },
+    { media: "(prefers-color-scheme: light)", color: "#fbf6f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#211b27" },
   ],
 };
 
@@ -93,6 +93,13 @@ export default async function RootLayout({
   return (
     <html lang={locale} data-theme={theme ?? undefined}>
       <body>
+        <link
+          rel="preload"
+          href="/fonts/shoubian-serif.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -10,5 +10,7 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // Cloudflare's branch preview builds fail without this block.
+  "previews": {},
   "upload_source_maps": true
 }
