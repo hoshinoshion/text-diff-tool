@@ -20,52 +20,52 @@
 
 :root {
   color-scheme: light;
-  --background: #edf2f1;
-  --foreground: #15292e;
-  --card: #ffffff;
-  --card-foreground: #15292e;
-  --popover: #ffffff;
-  --popover-foreground: #15292e;
-  --primary: #17505c;
-  --primary-foreground: #ffffff;
-  --secondary: #e0e8e7;
-  --secondary-foreground: #15292e;
-  --muted: #e0e8e7;
-  --muted-foreground: #53686c;
-  --accent: #e0e8e7;
-  --accent-foreground: #15292e;
-  --destructive: #b4452f;
-  --border: #d3dedd;
-  --input: #c3d0cf;
-  --ring: #17505c;
+  --background: #f8f8f7;
+  --foreground: #25282b;
+  --card: #f8f8f7;
+  --card-foreground: #25282b;
+  --popover: #f8f8f7;
+  --popover-foreground: #25282b;
+  --primary: #55478f;
+  --primary-foreground: #f8f8f7;
+  --secondary: #eeeeed;
+  --secondary-foreground: #25282b;
+  --muted: #eeeeed;
+  --muted-foreground: #61666a;
+  --accent: #eeeeed;
+  --accent-foreground: #25282b;
+  --destructive: #a63d3d;
+  --border: #d8d9d8;
+  --input: #d8d9d8;
+  --ring: #55478f;
 
-  --paper: #ffffff;
-  --paper-sunk: #f6f9f8;
-  --ink: #15292e;
-  --ink-inverse: #ffffff;
-  --rule: #cfdbda;
-  --rule-soft: #e2eae9;
-  --text-body: #24383c;
-  --text-muted: #53686c;
-  --text-faint: #788c8f;
-  --text-placeholder: #9db0b1;
-  --hover-bg: #e0e9e8;
-  --pressed-bg: #d3e0df;
-  --shadow-color: rgb(18 60 68 / 9%);
-  --removed-text: #a56508;
-  --removed-line-bg: #fef7e6;
-  --removed-edge: #eeb24d;
-  --removed-token-bg: #fbdc9b;
-  --removed-token-text: #5e3a05;
-  --added-text: #167476;
-  --added-line-bg: #e8f6f4;
-  --added-edge: #5fb8b3;
-  --added-token-bg: #b2e0db;
-  --added-token-text: #0d4a4d;
-  --stripe-a: #f6f9f8;
-  --stripe-b: #edf2f1;
-  --fold-bg: #f3f7f6;
-  --fold-hover-bg: #e6eeed;
+  --paper: #f8f8f7;
+  --paper-sunk: #eeeeed;
+  --ink: #25282b;
+  --ink-inverse: #f8f8f7;
+  --rule: #d8d9d8;
+  --rule-soft: #e5e5e4;
+  --text-body: #25282b;
+  --text-muted: #61666a;
+  --text-faint: #7c8184;
+  --text-placeholder: #a5a8aa;
+  --hover-bg: #ebebea;
+  --pressed-bg: #e1e1e0;
+  --shadow-color: rgb(45 36 58 / 9%);
+  --removed-text: #8b4a5f;
+  --removed-line-bg: #efe2e6;
+  --removed-edge: #b98292;
+  --removed-token-bg: #d9c1c8;
+  --removed-token-text: #25282b;
+  --added-text: #55478f;
+  --added-line-bg: #e4dff4;
+  --added-edge: #8d80c2;
+  --added-token-bg: #c5bede;
+  --added-token-text: #25282b;
+  --stripe-a: #f8f8f7;
+  --stripe-b: #eeeeed;
+  --fold-bg: #eeeeed;
+  --fold-hover-bg: #ebebea;
   --chart-1: #f54900;
   --chart-2: #009689;
   --chart-3: #104e64;
@@ -73,135 +73,153 @@
   --chart-5: #fe9a00;
   --radius: 0.625rem;
   --font-heading: "Shoubian Serif", var(--font-serif);
-  --sidebar: #f6f9f8;
-  --sidebar-foreground: #15292e;
-  --sidebar-primary: #17505c;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e0e8e7;
-  --sidebar-accent-foreground: #15292e;
-  --sidebar-border: #d3dedd;
-  --sidebar-ring: #788c8f;
-  --brand: #17505c;
-  --brand-text: #ffffff;
-  --removed-dot: #eba42f;
-  --added-dot: #2b9c9a;
-  --logo-tile: #17505c;
-  --logo-left: #ffffff;
-  --logo-right: #8fd0cb;
-  --logo-dot: #f4b84a;
+  --sidebar: #eeeeed;
+  --sidebar-foreground: #25282b;
+  --sidebar-primary: #55478f;
+  --sidebar-primary-foreground: #f8f8f7;
+  --sidebar-accent: #eeeeed;
+  --sidebar-accent-foreground: #25282b;
+  --sidebar-border: #d8d9d8;
+  --sidebar-ring: #7c8184;
+  --brand: #55478f;
+  --brand-text: #f8f8f7;
+  --removed-dot: #8b4a5f;
+  --added-dot: #55478f;
+  --logo-tile: #483a5b;
+  --logo-left: #e3d5d9;
+  --logo-right: #c2b8ef;
+  --logo-dot: #dcaab8;
+  --sheet-a-bg: #e3d5d9;
+  --sheet-a-ink: #40272f;
+  --sheet-a-dot: #8b4a5f;
+  --sheet-b-bg: #483a5b;
+  --sheet-b-ink: #f4f0f8;
+  --sheet-b-dot: #c2b8ef;
 }
 
 /* Dark colors follow the system unless the visitor picked a theme. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --background: #0e1719;
-    --foreground: #e2ebea;
-    --card: #152124;
-    --card-foreground: #e2ebea;
-    --popover: #1b2a2d;
-    --popover-foreground: #e2ebea;
-    --primary: #8fd0cb;
-    --primary-foreground: #0e1719;
-    --secondary: #203033;
-    --secondary-foreground: #e2ebea;
-    --muted: #203033;
-    --muted-foreground: #97abad;
-    --accent: #24363a;
-    --accent-foreground: #e2ebea;
-    --destructive: #f2937c;
-    --border: #26383b;
-    --input: #354a4e;
-    --ring: #8fd0cb;
+    --background: #1b1e20;
+    --foreground: #e6e8e7;
+    --card: #1b1e20;
+    --card-foreground: #e6e8e7;
+    --popover: #1b1e20;
+    --popover-foreground: #e6e8e7;
+    --primary: #c2b8ef;
+    --primary-foreground: #1b1e20;
+    --secondary: #222628;
+    --secondary-foreground: #e6e8e7;
+    --muted: #222628;
+    --muted-foreground: #a2a9ab;
+    --accent: #222628;
+    --accent-foreground: #e6e8e7;
+    --destructive: #e89a94;
+    --border: #363c3f;
+    --input: #363c3f;
+    --ring: #c2b8ef;
 
-    --paper: #152124;
-    --paper-sunk: #121c1f;
-    --ink: #e2ebea;
-    --ink-inverse: #0e1719;
-    --rule: #2a3d41;
-    --rule-soft: #213134;
-    --text-body: #cfdbda;
-    --text-muted: #97abad;
-    --text-faint: #718688;
-    --text-placeholder: #526669;
-    --hover-bg: #203033;
-    --pressed-bg: #2a3d41;
+    --paper: #1b1e20;
+    --paper-sunk: #222628;
+    --ink: #e6e8e7;
+    --ink-inverse: #1b1e20;
+    --rule: #363c3f;
+    --rule-soft: #2b3033;
+    --text-body: #e6e8e7;
+    --text-muted: #a2a9ab;
+    --text-faint: #7e8688;
+    --text-placeholder: #596164;
+    --hover-bg: #282d2f;
+    --pressed-bg: #33393c;
     --shadow-color: rgb(0 0 0 / 35%);
-    --removed-text: #edbd62;
-    --removed-line-bg: #29241a;
-    --removed-edge: #b98a35;
-    --removed-token-bg: #665020;
-    --removed-token-text: #ffedc8;
-    --added-text: #7fd0ca;
-    --added-line-bg: #122e30;
-    --added-edge: #3d938f;
-    --added-token-bg: #1d5f60;
-    --added-token-text: #d3f5f1;
-    --stripe-a: #152124;
-    --stripe-b: #1a282b;
-    --fold-bg: #19272a;
-    --fold-hover-bg: #213134;
-    --brand: #8fd0cb;
-    --brand-text: #0e1719;
-    --removed-dot: #eba42f;
-    --added-dot: #45b3ae;
-    --logo-tile: #1d5763;
+    --removed-text: #dcaab8;
+    --removed-line-bg: #3d2c33;
+    --removed-edge: #a87786;
+    --removed-token-bg: #604850;
+    --removed-token-text: #e6e8e7;
+    --added-text: #c2b8ef;
+    --added-line-bg: #332e58;
+    --added-edge: #8578bd;
+    --added-token-bg: #534c79;
+    --added-token-text: #e6e8e7;
+    --stripe-a: #1b1e20;
+    --stripe-b: #222628;
+    --fold-bg: #222628;
+    --fold-hover-bg: #282d2f;
+    --brand: #c2b8ef;
+    --brand-text: #1b1e20;
+    --removed-dot: #dcaab8;
+    --added-dot: #c2b8ef;
+    --logo-tile: #5a4972;
+    --sheet-a-bg: #46363c;
+    --sheet-a-ink: #f0dfe4;
+    --sheet-a-dot: #dcaab8;
+    --sheet-b-bg: #5a4972;
+    --sheet-b-ink: #f4f0f8;
+    --sheet-b-dot: #c2b8ef;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #0e1719;
-  --foreground: #e2ebea;
-  --card: #152124;
-  --card-foreground: #e2ebea;
-  --popover: #1b2a2d;
-  --popover-foreground: #e2ebea;
-  --primary: #8fd0cb;
-  --primary-foreground: #0e1719;
-  --secondary: #203033;
-  --secondary-foreground: #e2ebea;
-  --muted: #203033;
-  --muted-foreground: #97abad;
-  --accent: #24363a;
-  --accent-foreground: #e2ebea;
-  --destructive: #f2937c;
-  --border: #26383b;
-  --input: #354a4e;
-  --ring: #8fd0cb;
+  --background: #1b1e20;
+  --foreground: #e6e8e7;
+  --card: #1b1e20;
+  --card-foreground: #e6e8e7;
+  --popover: #1b1e20;
+  --popover-foreground: #e6e8e7;
+  --primary: #c2b8ef;
+  --primary-foreground: #1b1e20;
+  --secondary: #222628;
+  --secondary-foreground: #e6e8e7;
+  --muted: #222628;
+  --muted-foreground: #a2a9ab;
+  --accent: #222628;
+  --accent-foreground: #e6e8e7;
+  --destructive: #e89a94;
+  --border: #363c3f;
+  --input: #363c3f;
+  --ring: #c2b8ef;
 
-  --paper: #152124;
-  --paper-sunk: #121c1f;
-  --ink: #e2ebea;
-  --ink-inverse: #0e1719;
-  --rule: #2a3d41;
-  --rule-soft: #213134;
-  --text-body: #cfdbda;
-  --text-muted: #97abad;
-  --text-faint: #718688;
-  --text-placeholder: #526669;
-  --hover-bg: #203033;
-  --pressed-bg: #2a3d41;
+  --paper: #1b1e20;
+  --paper-sunk: #222628;
+  --ink: #e6e8e7;
+  --ink-inverse: #1b1e20;
+  --rule: #363c3f;
+  --rule-soft: #2b3033;
+  --text-body: #e6e8e7;
+  --text-muted: #a2a9ab;
+  --text-faint: #7e8688;
+  --text-placeholder: #596164;
+  --hover-bg: #282d2f;
+  --pressed-bg: #33393c;
   --shadow-color: rgb(0 0 0 / 35%);
-  --removed-text: #edbd62;
-  --removed-line-bg: #29241a;
-  --removed-edge: #b98a35;
-  --removed-token-bg: #665020;
-  --removed-token-text: #ffedc8;
-  --added-text: #7fd0ca;
-  --added-line-bg: #122e30;
-  --added-edge: #3d938f;
-  --added-token-bg: #1d5f60;
-  --added-token-text: #d3f5f1;
-  --stripe-a: #152124;
-  --stripe-b: #1a282b;
-  --fold-bg: #19272a;
-  --fold-hover-bg: #213134;
-  --brand: #8fd0cb;
-  --brand-text: #0e1719;
-  --removed-dot: #eba42f;
-  --added-dot: #45b3ae;
-  --logo-tile: #1d5763;
+  --removed-text: #dcaab8;
+  --removed-line-bg: #3d2c33;
+  --removed-edge: #a87786;
+  --removed-token-bg: #604850;
+  --removed-token-text: #e6e8e7;
+  --added-text: #c2b8ef;
+  --added-line-bg: #332e58;
+  --added-edge: #8578bd;
+  --added-token-bg: #534c79;
+  --added-token-text: #e6e8e7;
+  --stripe-a: #1b1e20;
+  --stripe-b: #222628;
+  --fold-bg: #222628;
+  --fold-hover-bg: #282d2f;
+  --brand: #c2b8ef;
+  --brand-text: #1b1e20;
+  --removed-dot: #dcaab8;
+  --added-dot: #c2b8ef;
+  --logo-tile: #5a4972;
+  --sheet-a-bg: #46363c;
+  --sheet-a-ink: #f0dfe4;
+  --sheet-a-dot: #dcaab8;
+  --sheet-b-bg: #5a4972;
+  --sheet-b-ink: #f4f0f8;
+  --sheet-b-dot: #c2b8ef;
 }
 
 /* A subset of Noto Serif SC with only the interface's headings, so they look
@@ -747,10 +765,6 @@ textarea:focus-visible {
   min-width: 0;
 }
 
-.sheet-after {
-  border-left: 1px solid var(--rule);
-}
-
 .sheet:first-child,
 .sheet:first-child textarea {
   border-top-left-radius: 15px;
@@ -763,8 +777,38 @@ textarea:focus-visible {
   border-bottom-right-radius: 15px;
 }
 
-.sheet.is-drop-target textarea {
-  background: var(--added-line-bg);
+.sheet-before {
+  color: var(--sheet-a-ink);
+  background: var(--sheet-a-bg);
+}
+
+.sheet-after {
+  color: var(--sheet-b-ink);
+  background: var(--sheet-b-bg);
+}
+
+.sheet.is-drop-target {
+  box-shadow: inset 0 0 0 4px currentColor;
+}
+
+/* Everything on a sheet is a shade of the sheet's own ink. */
+.sheet .icon-button {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.sheet .icon-button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  opacity: 1;
+}
+
+.sheet .icon-button:disabled {
+  background: transparent;
+  opacity: 0.35;
+}
+
+.sheet :focus-visible {
+  outline-color: currentColor;
 }
 
 .sheet-heading {
@@ -773,7 +817,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid var(--rule-soft);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
 }
 
 .sheet-before .sheet-heading {
@@ -799,8 +843,16 @@ textarea:focus-visible {
   background: var(--added-dot);
 }
 
+.sheet .side-dot-a {
+  background: var(--sheet-a-dot);
+}
+
+.sheet .side-dot-b {
+  background: var(--sheet-b-dot);
+}
+
 .sheet-count {
-  color: var(--text-faint);
+  opacity: 0.8;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -826,12 +878,13 @@ textarea:focus-visible {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
   outline: 0;
-  color: var(--text-body);
+  color: inherit;
   background: transparent;
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.75;
   scrollbar-gutter: stable;
+  scrollbar-color: color-mix(in srgb, currentColor 45%, transparent) transparent;
   scrollbar-width: thin;
 }
 
@@ -840,7 +893,8 @@ textarea:focus-visible {
 }
 
 .sheet textarea::placeholder {
-  color: var(--text-placeholder);
+  color: inherit;
+  opacity: 0.7;
 }
 
 .sheet textarea:focus-visible {
@@ -1483,11 +1537,6 @@ textarea:focus-visible {
   .sheet-after,
   .sheet-after textarea {
     border-radius: 0 0 15px 15px;
-  }
-
-  .sheet-after {
-    border-left: 0;
-    border-top: 1px solid var(--rule);
   }
 
   .sheet-heading,

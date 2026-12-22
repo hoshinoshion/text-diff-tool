@@ -28,8 +28,8 @@ const metadataByLocale = {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#edf2f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1719" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f8f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1e20" },
   ],
 };
 
