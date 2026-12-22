@@ -33,14 +33,12 @@ function describe(items) {
   );
 }
 
-test("folds unchanged runs but keeps context around each change", () => {
+test("folds every unchanged run", () => {
   const rows = buildRows(lines(30, -1), lines(30, 15), "none");
-  const items = buildDisplayItems(rows, true);
-
-  assert.deepEqual(describe(items), [
-    "fold 0-12",
-    12, 13, 14, 15, 16, 17, 18,
-    "fold 19-30",
+  assert.deepEqual(describe(buildDisplayItems(rows, true)), [
+    "fold 0-15",
+    15,
+    "fold 16-30",
   ]);
 });
 
@@ -49,10 +47,9 @@ test("shows every row when folding is off", () => {
   assert.equal(buildDisplayItems(rows, false).length, 30);
 });
 
-test("does not fold runs that are barely longer than the context", () => {
-  const rows = buildRows(lines(10, -1), lines(10, 0).replace("line 9", "x"), "none");
-  const items = buildDisplayItems(rows, true);
-  assert.equal(items.every((item) => item.type === "row"), true);
+test("folds single lines, so that short texts react too", () => {
+  const rows = buildRows("a\nb\nc", "a\nX\nc", "none");
+  assert.deepEqual(describe(buildDisplayItems(rows, true)), ["fold 0-1", 1, "fold 2-3"]);
 });
 
 test("finds the first row of each change", () => {

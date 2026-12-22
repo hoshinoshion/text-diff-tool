@@ -60,7 +60,7 @@ async function renderPage(headers = {}) {
 test("renders English when the browser does not request Chinese", async () => {
   const html = await renderPage();
   assert.match(html, /<html[^>]+lang=["']en["']/i);
-  assert.match(html, /<title>手边 — Compare Two Texts<\/title>/i);
+  assert.match(html, /<title>At Hand — Compare Two Texts<\/title>/i);
   assert.match(
     html,
     /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']Paste two texts and see exactly where they differ, line by line and word by word\. Runs entirely in your browser\.["'])[^>]*>/i,
@@ -90,7 +90,7 @@ test("manual language cookie overrides the browser language", async () => {
   });
 
   assert.match(html, /<html[^>]+lang=["']en["']/i);
-  assert.match(html, /<title>手边 — Compare Two Texts<\/title>/i);
+  assert.match(html, /<title>At Hand — Compare Two Texts<\/title>/i);
 });
 
 test("sends security headers that keep pasted text in the browser", async () => {

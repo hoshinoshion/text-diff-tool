@@ -99,7 +99,7 @@ class FoldWidget extends WidgetType {
   }
 
   get estimatedHeight() {
-    return 36;
+    return 26;
   }
 
   toDOM() {
@@ -205,10 +205,14 @@ function buildMarks(state: EditorState, rows: DetailedRow[], side: Side) {
 
 function textBlock(block: BlockInfo) {
   if (!Array.isArray(block.type)) return block;
-  return block.type.find((part) => part.type === BlockType.Text) ?? block;
+  return (
+    block.type.find(
+      (part) => part.type === BlockType.Text || part.type === BlockType.WidgetRange,
+    ) ?? block
+  );
 }
 
-/** A line's own position and height, without the spacers around it. */
+/** The position and height of a line or its fold, without the spacers around it. */
 function lineBlock(view: EditorView, line: number) {
   return textBlock(view.lineBlockAt(view.state.doc.line(line).from));
 }

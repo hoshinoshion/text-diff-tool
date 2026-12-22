@@ -10,7 +10,7 @@ const SITE_URL = "https://diff.hoshinoshion.com";
 
 const metadataByLocale = {
   en: {
-    title: "手边 — Compare Two Texts",
+    title: "At Hand — Compare Two Texts",
     description:
       "Paste two texts and see exactly where they differ, line by line and word by word. Runs entirely in your browser.",
     imageAlt: "Two recipes compared side by side, with each differing word highlighted",

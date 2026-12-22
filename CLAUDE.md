@@ -93,13 +93,16 @@ Editing and comparing happen in the same place: two CodeMirror editors that mark
 - **Marks.** `setRows` takes the diff and the texts it was made for. It draws nothing until the editors hold those texts, and nothing while an input method is composing, because redrawing would break Chinese input.
 - **Alignment.** `lib/align.ts` plans spacers that give each row the same height on both sides. Only rows that both editors have drawn are measured. Don't make the other spacers depend on estimated heights: spacers change the estimates, and the plan then never settles.
 - **Scrolling.** The side in use leads and the other follows a shared row, not the same offset, because the undrawn parts can differ in height.
-- **Folding.** `lib/diff-view.ts` finds the runs to fold. It is off until asked for, so that pasted text never seems to vanish. A fold isn't placed over the cursor.
+- **Folding.** `lib/diff-view.ts` finds the runs to fold: every matching line, without context, so that the option visibly works on short texts too. It is off until asked for, so that pasted text never seems to vanish. A fold isn't placed over the cursor.
+- **CodeMirror version.** Keep `@codemirror/view` on 6.43.x for now. With a spacer after the last line, replacing all text through an input method adds an empty line in 6.44.1 and 6.44.3, and freezes the page in 6.44.4. Before upgrading, select all and insert text without a key press (Playwright's `keyboard.insertText`).
 - **Widget size.** CodeMirror doesn't count margins, so space around a block widget must be padding.
 - **Small screens.** Below `COMPACT_SCREEN_QUERY` the options move from the bars to a panel. Up to 760px wide the panes stack.
 
 ### Wording and logo
 
 The page compares two equal texts, A and B, not an old and a new version, so UI strings say "difference", never "change". The `removed`/`added` names in the code and tokens stand for sides A and B.
+
+The name is 手边 in Chinese and At Hand in English (`name` in `translations`).
 
 `LogoMark` in `app/page.tsx` and `public/favicon.svg` hold the same drawing. `public/apple-touch-icon.png` and `public/og-image.png` are rendered from it.
 
@@ -112,7 +115,7 @@ The page compares two equal texts, A and B, not an old and a new version, so UI 
 - Component rules must use tokens. A test fails if a hex color appears outside the token blocks.
 - `.pane-a` (pink) and `.pane-b` (purple) set the `--side-*` colors, and everything inside a pane uses those. Both sides are equally muted: each purple is its pink counterpart with only the OKLCH hue turned to 303, so adjust them in pairs.
 - Rules for the editors start with `.pane .cm-editor`, which outranks the styles CodeMirror adds.
-- Headings and the 手边 wordmark use `--font-heading`, a self-hosted subset of Noto Serif SC in `public/fonts/`. It holds printable ASCII and only the Chinese characters that the current headings use. A heading with a new character needs a new subset (`pyftsubset` on the weight 600 instance), or that character falls back to a system font.
+- Headings and the wordmark use `--font-heading`, a self-hosted subset of Noto Serif SC in `public/fonts/`. It holds printable ASCII and only the Chinese characters that the current headings use. A heading with a new character needs a new subset (`pyftsubset` on the weight 600 instance), or that character falls back to a system font.
 - The Tailwind `dark:` variant is redefined in the same file to follow these rules.
 
 Only `sonner` remains from shadcn in `components/ui/`. It is vendored, and some lint rules are relaxed for it. The page's own controls are plain buttons styled in `app/globals.css`.

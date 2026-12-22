@@ -107,7 +107,8 @@ Let it cool before slicing.`,
 
 const translations = {
   en: {
-    title: "手边 — Compare Two Texts",
+    name: "At Hand",
+    title: "At Hand — Compare Two Texts",
     description:
       "Paste two texts and see exactly where they differ, line by line and word by word. Runs entirely in your browser.",
     headline: "Compare text",
@@ -171,7 +172,8 @@ const translations = {
     whitespaceAllTitle: "Leave spaces and tabs out of the comparison, like git diff -w",
     wrapLines: "Wrap lines",
     foldMatching: "Hide matching",
-    foldMatchingTitle: "Keep only a few lines around each difference",
+    foldMatchingTitle: "Show only the lines that differ",
+    nothingToFold: "No matching lines to hide",
     computing: "Comparing…",
     waiting: "Add text to both sides",
     identical: "No differences",
@@ -188,6 +190,7 @@ const translations = {
       `Show ${count.toLocaleString("en")} matching ${count === 1 ? "line" : "lines"}`,
   },
   "zh-CN": {
+    name: "手边",
     title: "手边 · 文本对比",
     description:
       "粘贴两段文本，逐行、逐词标出差异。全部在浏览器本地完成，内容不会上传。",
@@ -266,7 +269,8 @@ const translations = {
     whitespaceAllTitle: "完全不比较空格和制表符（同 git diff -w）",
     wrapLines: "自动换行",
     foldMatching: "隐藏相同行",
-    foldMatchingTitle: "只保留每处差异附近的几行",
+    foldMatchingTitle: "只显示有差异的行",
+    nothingToFold: "没有可隐藏的相同行",
     computing: "对比中…",
     waiting: "两侧都有文本后开始对比",
     identical: "没有差异",
@@ -578,6 +582,7 @@ export default function Home() {
   // With one side still empty, every line would count as a difference.
   const comparing = leftText !== "" && rightText !== "";
   const markedRows = comparing ? rows : NO_ROWS;
+  const canFold = markedRows.length > changedRows;
   const differenceCount = comparing ? changeStarts.length : 0;
 
   const viewLabels = useMemo<CompareViewLabels>(
@@ -892,9 +897,9 @@ export default function Home() {
       />
       <ToggleButton
         label={t.foldMatching}
-        title={t.foldMatchingTitle}
+        title={canFold ? t.foldMatchingTitle : t.nothingToFold}
         pressed={foldMatching}
-        disabled={!hydrated}
+        disabled={!hydrated || (!canFold && !foldMatching)}
         onClick={() => setFoldMatching(!foldMatching)}
       />
       <ToggleButton
@@ -1055,9 +1060,7 @@ export default function Home() {
       <header className="bar bar-top">
         <div className="brand">
           <LogoMark />
-          <span className="wordmark" lang="zh-CN">
-            手边
-          </span>
+          <span className="wordmark">{t.name}</span>
           <div className="brand-text">
             <h1>{t.headline}</h1>
             <p>{t.privacy}</p>

@@ -580,6 +580,16 @@ button:focus-visible {
   height: 100dvh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Only the two texts can be selected, so dragging never picks up labels. */
+.static-code,
+.pane .cm-content,
+.pane .cm-panel input {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 /* Bars */
@@ -1116,20 +1126,20 @@ button:focus-visible {
 }
 
 .pane .cm-fold {
-  padding: 4px 16px 4px 4px;
+  padding: 2px 16px 2px 4px;
 }
 
 .pane .cm-fold button {
   width: 100%;
-  height: 28px;
+  height: 22px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   display: block;
   color: inherit;
   background: var(--side-line);
   font-family: var(--font-sans);
   font-size: 12.5px;
-  line-height: 28px;
+  line-height: 22px;
   cursor: pointer;
 }
 
@@ -1317,6 +1327,49 @@ button:focus-visible {
   .toggle-switch,
   .toggle-switch::after {
     transition: none;
+  }
+}
+
+/* The English name is too wide to share a line with the headline. */
+@media (max-width: 480px) {
+  :lang(en) .brand {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 10px;
+    row-gap: 1px;
+  }
+
+  :lang(en) .logo-mark {
+    grid-row: 1 / 3;
+  }
+
+  :lang(en) .wordmark {
+    align-self: end;
+    font-size: 18px;
+  }
+
+  :lang(en) .brand-text {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  :lang(en) .brand-text h1 {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+  }
+
+  :lang(en) .brand-text p {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  :lang(en) .bar .nav-button svg,
+  :lang(en) .pane-actions svg {
+    display: none;
   }
 }
 

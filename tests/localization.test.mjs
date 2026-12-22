@@ -19,7 +19,7 @@ const favicon = await readFile(
 );
 
 test("server-renders the browser or cookie language", () => {
-  assert.match(layout, /title:\s*"手边 — Compare Two Texts"/);
+  assert.match(layout, /title:\s*"At Hand — Compare Two Texts"/);
   assert.match(layout, /title:\s*"手边 · 文本对比"/);
   assert.match(layout, /generateMetadata/);
   assert.match(layout, /<html lang=\{locale\} data-theme=\{theme \?\? undefined\}>/);
