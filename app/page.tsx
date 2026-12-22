@@ -335,14 +335,14 @@ function useHydrated() {
   );
 }
 
-/** The character 手 drawn with rounded bars. Same drawing as public/favicon.svg. */
+/** Two cupped hands holding a ball. Same drawing as public/favicon.svg. */
 function LogoMark() {
   return (
     <svg className="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
       <rect className="logo-tile" width="64" height="64" rx="16" />
-      <path className="logo-top" d="M42 14Q33 18 22 18" />
-      <path className="logo-middle" d="M19 28.5H45" />
-      <path className="logo-stem" d="M13.5 39H50.5M33 18V45Q33 51.5 25 50.5" />
+      <path className="logo-left" d="M11 32H30V53A20 20 0 0 1 11 32Z" />
+      <path className="logo-right" d="M53 32H34V53A20 20 0 0 0 53 32Z" />
+      <circle className="logo-dot" cx="32" cy="19.5" r="8.5" />
     </svg>
   );
 }
@@ -432,7 +432,9 @@ function UnifiedLine({
       <span className="line-number">{leftNumber ?? ""}</span>
       <span className="line-number">{rightNumber ?? ""}</span>
       <span className="line-marker" aria-hidden="true">
-        {kind === "removed" ? "A" : kind === "added" ? "B" : ""}
+        {kind === "same" ? null : (
+          <span className={`side-dot side-dot-${kind === "removed" ? "a" : "b"}`} />
+        )}
       </span>
       <LineText text={text} segments={segments} />
     </div>
@@ -1206,9 +1208,7 @@ export default function Home() {
               {...sheetDropHandlers("left")}
             >
               <div className="sheet-heading">
-                <span className="side-badge side-badge-a" aria-hidden="true">
-                  A
-                </span>
+                <span className="side-dot side-dot-a" aria-hidden="true" />
                 <span className="sheet-count">
                   <CountLabel count={result?.leftCount} t={t} />
                 </span>
@@ -1269,9 +1269,7 @@ export default function Home() {
               {...sheetDropHandlers("right")}
             >
               <div className="sheet-heading">
-                <span className="side-badge side-badge-b" aria-hidden="true">
-                  B
-                </span>
+                <span className="side-dot side-dot-b" aria-hidden="true" />
                 <span className="sheet-count">
                   <CountLabel count={result?.rightCount} t={t} />
                 </span>
@@ -1372,12 +1370,12 @@ export default function Home() {
               {changedRows > 0 ? (
                 <div className="change-summary" aria-label={t.changeSummaryLabel}>
                   <span>{t.changedLines(changedRows)}</span>
-                  <span className="tally">
-                    <span className="side-badge side-badge-a">A</span>
+                  <span className="tally" aria-label={`${t.before}: ${result?.removedLines ?? 0}`} role="img">
+                    <span className="side-dot side-dot-a" />
                     {result?.removedLines ?? 0}
                   </span>
-                  <span className="tally">
-                    <span className="side-badge side-badge-b">B</span>
+                  <span className="tally" aria-label={`${t.after}: ${result?.addedLines ?? 0}`} role="img">
+                    <span className="side-dot side-dot-b" />
                     {result?.addedLines ?? 0}
                   </span>
                 </div>

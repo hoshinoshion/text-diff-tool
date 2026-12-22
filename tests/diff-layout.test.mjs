@@ -75,7 +75,7 @@ test("switches to a single unified column on narrow screens", () => {
   assert.match(page, /const NARROW_SCREEN_QUERY = "\(max-width: 760px\)"/);
   assert.match(page, /unified=\{narrowScreen\}/);
   assert.match(cssRule(".unified-line"), /grid-template-columns:\s*38px 38px 20px/);
-  assert.match(cssRule(".unified-line-removed .line-marker"), /var\(--removed-text\)/);
+  assert.match(cssRule(".side-dot-a"), /var\(--removed-dot\)/);
 });
 
 test("folds unchanged lines automatically for long results and on request", () => {

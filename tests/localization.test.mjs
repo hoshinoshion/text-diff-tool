@@ -57,7 +57,7 @@ test("updates document language and metadata after a language change", () => {
 test("draws the same logo in the header and the favicon", () => {
   const logo = page.match(/function LogoMark\(\) \{[\s\S]*?\n\}/)?.[0] ?? "";
   const paths = (source) => [...source.matchAll(/ d="([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(paths(logo).length, 3);
+  assert.equal(paths(logo).length, 2);
   assert.deepEqual(paths(logo), paths(favicon));
 });
 

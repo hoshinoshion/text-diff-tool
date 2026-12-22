@@ -20,56 +20,52 @@
 
 :root {
   color-scheme: light;
-  --background: #f5f2ea;
-  --foreground: #1c1a16;
-  --card: #fffdf8;
-  --card-foreground: #1c1a16;
-  --popover: #fffdf8;
-  --popover-foreground: #1c1a16;
-  --primary: #1c1a16;
-  --primary-foreground: #fffdf8;
-  --secondary: #ece7dc;
-  --secondary-foreground: #1c1a16;
-  --muted: #ece7dc;
-  --muted-foreground: #6d675c;
-  --accent: #ece7dc;
-  --accent-foreground: #1c1a16;
-  --destructive: #b8382c;
-  --border: #e2dccf;
-  --input: #d6cfbf;
-  --ring: #1c1a16;
+  --background: #edf2f1;
+  --foreground: #15292e;
+  --card: #ffffff;
+  --card-foreground: #15292e;
+  --popover: #ffffff;
+  --popover-foreground: #15292e;
+  --primary: #17505c;
+  --primary-foreground: #ffffff;
+  --secondary: #e0e8e7;
+  --secondary-foreground: #15292e;
+  --muted: #e0e8e7;
+  --muted-foreground: #53686c;
+  --accent: #e0e8e7;
+  --accent-foreground: #15292e;
+  --destructive: #b4452f;
+  --border: #d3dedd;
+  --input: #c3d0cf;
+  --ring: #17505c;
 
-  --paper: #fffdf8;
-  --paper-sunk: #faf7f0;
-  --ink: #1c1a16;
-  --ink-inverse: #fffdf8;
-  --rule: #ddd6c7;
-  --rule-soft: #e9e3d6;
-  --text-body: #2e2b25;
-  --text-muted: #6d675c;
-  --text-faint: #958e80;
-  --text-placeholder: #b3ac9e;
-  --hover-bg: #efeadf;
-  --pressed-bg: #e6e0d2;
-  --shadow-color: rgb(60 48 20 / 8%);
-  --removed-text: #a84a32;
-  --removed-line-bg: #fbefe8;
-  --removed-edge: #dd9a80;
-  --removed-token-bg: #f3cdbb;
-  --removed-token-text: #6f2a17;
-  --added-text: #2f6f57;
-  --added-line-bg: #ebf4ed;
-  --added-edge: #82b89b;
-  --added-token-bg: #c0dfcb;
-  --added-token-text: #174a36;
-  --stripe-a: #faf7f0;
-  --stripe-b: #f2eee4;
-  --fold-bg: #f6f2e9;
-  --fold-hover-bg: #eee8db;
-  --logo-tile: #1c1a16;
-  --logo-stroke: #fffdf8;
-  --logo-top: #efbfa8;
-  --logo-middle: #b3d9c1;
+  --paper: #ffffff;
+  --paper-sunk: #f6f9f8;
+  --ink: #15292e;
+  --ink-inverse: #ffffff;
+  --rule: #cfdbda;
+  --rule-soft: #e2eae9;
+  --text-body: #24383c;
+  --text-muted: #53686c;
+  --text-faint: #788c8f;
+  --text-placeholder: #9db0b1;
+  --hover-bg: #e0e9e8;
+  --pressed-bg: #d3e0df;
+  --shadow-color: rgb(18 60 68 / 9%);
+  --removed-text: #a56508;
+  --removed-line-bg: #fef7e6;
+  --removed-edge: #eeb24d;
+  --removed-token-bg: #fbdc9b;
+  --removed-token-text: #5e3a05;
+  --added-text: #167476;
+  --added-line-bg: #e8f6f4;
+  --added-edge: #5fb8b3;
+  --added-token-bg: #b2e0db;
+  --added-token-text: #0d4a4d;
+  --stripe-a: #f6f9f8;
+  --stripe-b: #edf2f1;
+  --fold-bg: #f3f7f6;
+  --fold-hover-bg: #e6eeed;
   --chart-1: #f54900;
   --chart-2: #009689;
   --chart-3: #104e64;
@@ -77,119 +73,135 @@
   --chart-5: #fe9a00;
   --radius: 0.625rem;
   --font-heading: "Shoubian Serif", var(--font-serif);
-  --sidebar: #faf7f0;
-  --sidebar-foreground: #1c1a16;
-  --sidebar-primary: #1c1a16;
-  --sidebar-primary-foreground: #fffdf8;
-  --sidebar-accent: #ece7dc;
-  --sidebar-accent-foreground: #1c1a16;
-  --sidebar-border: #e2dccf;
-  --sidebar-ring: #958e80;
+  --sidebar: #f6f9f8;
+  --sidebar-foreground: #15292e;
+  --sidebar-primary: #17505c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e0e8e7;
+  --sidebar-accent-foreground: #15292e;
+  --sidebar-border: #d3dedd;
+  --sidebar-ring: #788c8f;
+  --brand: #17505c;
+  --brand-text: #ffffff;
+  --removed-dot: #eba42f;
+  --added-dot: #2b9c9a;
+  --logo-tile: #17505c;
+  --logo-left: #ffffff;
+  --logo-right: #8fd0cb;
+  --logo-dot: #f4b84a;
 }
 
 /* Dark colors follow the system unless the visitor picked a theme. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --background: #13120f;
-    --foreground: #ebe6da;
-    --card: #1b1a16;
-    --card-foreground: #ebe6da;
-    --popover: #22201b;
-    --popover-foreground: #ebe6da;
-    --primary: #ebe6da;
-    --primary-foreground: #13120f;
-    --secondary: #26241e;
-    --secondary-foreground: #ebe6da;
-    --muted: #26241e;
-    --muted-foreground: #a39c8d;
-    --accent: #2b2822;
-    --accent-foreground: #ebe6da;
-    --destructive: #f08a7c;
-    --border: #302d26;
-    --input: #3d3930;
-    --ring: #ebe6da;
+    --background: #0e1719;
+    --foreground: #e2ebea;
+    --card: #152124;
+    --card-foreground: #e2ebea;
+    --popover: #1b2a2d;
+    --popover-foreground: #e2ebea;
+    --primary: #8fd0cb;
+    --primary-foreground: #0e1719;
+    --secondary: #203033;
+    --secondary-foreground: #e2ebea;
+    --muted: #203033;
+    --muted-foreground: #97abad;
+    --accent: #24363a;
+    --accent-foreground: #e2ebea;
+    --destructive: #f2937c;
+    --border: #26383b;
+    --input: #354a4e;
+    --ring: #8fd0cb;
 
-    --paper: #1b1a16;
-    --paper-sunk: #181712;
-    --ink: #ebe6da;
-    --ink-inverse: #13120f;
-    --rule: #34312a;
-    --rule-soft: #2a2822;
-    --text-body: #d9d3c5;
-    --text-muted: #a39c8d;
-    --text-faint: #7f796c;
-    --text-placeholder: #5c574c;
-    --hover-bg: #26241e;
-    --pressed-bg: #312e27;
+    --paper: #152124;
+    --paper-sunk: #121c1f;
+    --ink: #e2ebea;
+    --ink-inverse: #0e1719;
+    --rule: #2a3d41;
+    --rule-soft: #213134;
+    --text-body: #cfdbda;
+    --text-muted: #97abad;
+    --text-faint: #718688;
+    --text-placeholder: #526669;
+    --hover-bg: #203033;
+    --pressed-bg: #2a3d41;
     --shadow-color: rgb(0 0 0 / 35%);
-    --removed-text: #f09a8c;
-    --removed-line-bg: #2e1d19;
-    --removed-edge: #a65d49;
-    --removed-token-bg: #6a2e25;
-    --removed-token-text: #ffe1da;
-    --added-text: #82d3a6;
-    --added-line-bg: #172820;
-    --added-edge: #4a8a69;
-    --added-token-bg: #245a40;
-    --added-token-text: #d6f5e3;
-    --stripe-a: #1b1a16;
-    --stripe-b: #201e19;
-    --fold-bg: #1f1d18;
-    --fold-hover-bg: #29261f;
-    --logo-tile: #2b2822;
+    --removed-text: #edbd62;
+    --removed-line-bg: #29241a;
+    --removed-edge: #b98a35;
+    --removed-token-bg: #665020;
+    --removed-token-text: #ffedc8;
+    --added-text: #7fd0ca;
+    --added-line-bg: #122e30;
+    --added-edge: #3d938f;
+    --added-token-bg: #1d5f60;
+    --added-token-text: #d3f5f1;
+    --stripe-a: #152124;
+    --stripe-b: #1a282b;
+    --fold-bg: #19272a;
+    --fold-hover-bg: #213134;
+    --brand: #8fd0cb;
+    --brand-text: #0e1719;
+    --removed-dot: #eba42f;
+    --added-dot: #45b3ae;
+    --logo-tile: #1d5763;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #13120f;
-  --foreground: #ebe6da;
-  --card: #1b1a16;
-  --card-foreground: #ebe6da;
-  --popover: #22201b;
-  --popover-foreground: #ebe6da;
-  --primary: #ebe6da;
-  --primary-foreground: #13120f;
-  --secondary: #26241e;
-  --secondary-foreground: #ebe6da;
-  --muted: #26241e;
-  --muted-foreground: #a39c8d;
-  --accent: #2b2822;
-  --accent-foreground: #ebe6da;
-  --destructive: #f08a7c;
-  --border: #302d26;
-  --input: #3d3930;
-  --ring: #ebe6da;
+  --background: #0e1719;
+  --foreground: #e2ebea;
+  --card: #152124;
+  --card-foreground: #e2ebea;
+  --popover: #1b2a2d;
+  --popover-foreground: #e2ebea;
+  --primary: #8fd0cb;
+  --primary-foreground: #0e1719;
+  --secondary: #203033;
+  --secondary-foreground: #e2ebea;
+  --muted: #203033;
+  --muted-foreground: #97abad;
+  --accent: #24363a;
+  --accent-foreground: #e2ebea;
+  --destructive: #f2937c;
+  --border: #26383b;
+  --input: #354a4e;
+  --ring: #8fd0cb;
 
-  --paper: #1b1a16;
-  --paper-sunk: #181712;
-  --ink: #ebe6da;
-  --ink-inverse: #13120f;
-  --rule: #34312a;
-  --rule-soft: #2a2822;
-  --text-body: #d9d3c5;
-  --text-muted: #a39c8d;
-  --text-faint: #7f796c;
-  --text-placeholder: #5c574c;
-  --hover-bg: #26241e;
-  --pressed-bg: #312e27;
+  --paper: #152124;
+  --paper-sunk: #121c1f;
+  --ink: #e2ebea;
+  --ink-inverse: #0e1719;
+  --rule: #2a3d41;
+  --rule-soft: #213134;
+  --text-body: #cfdbda;
+  --text-muted: #97abad;
+  --text-faint: #718688;
+  --text-placeholder: #526669;
+  --hover-bg: #203033;
+  --pressed-bg: #2a3d41;
   --shadow-color: rgb(0 0 0 / 35%);
-  --removed-text: #f09a8c;
-  --removed-line-bg: #2e1d19;
-  --removed-edge: #a65d49;
-  --removed-token-bg: #6a2e25;
-  --removed-token-text: #ffe1da;
-  --added-text: #82d3a6;
-  --added-line-bg: #172820;
-  --added-edge: #4a8a69;
-  --added-token-bg: #245a40;
-  --added-token-text: #d6f5e3;
-  --stripe-a: #1b1a16;
-  --stripe-b: #201e19;
-  --fold-bg: #1f1d18;
-  --fold-hover-bg: #29261f;
-  --logo-tile: #2b2822;
+  --removed-text: #edbd62;
+  --removed-line-bg: #29241a;
+  --removed-edge: #b98a35;
+  --removed-token-bg: #665020;
+  --removed-token-text: #ffedc8;
+  --added-text: #7fd0ca;
+  --added-line-bg: #122e30;
+  --added-edge: #3d938f;
+  --added-token-bg: #1d5f60;
+  --added-token-text: #d3f5f1;
+  --stripe-a: #152124;
+  --stripe-b: #1a282b;
+  --fold-bg: #19272a;
+  --fold-hover-bg: #213134;
+  --brand: #8fd0cb;
+  --brand-text: #0e1719;
+  --removed-dot: #eba42f;
+  --added-dot: #45b3ae;
+  --logo-tile: #1d5763;
 }
 
 /* A subset of Noto Serif SC with only the interface's headings, so they look
@@ -615,26 +627,22 @@ textarea:focus-visible {
   width: 32px;
   height: 32px;
   flex: none;
-  fill: none;
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .logo-tile {
   fill: var(--logo-tile);
 }
 
-.logo-top {
-  stroke: var(--logo-top);
+.logo-left {
+  fill: var(--logo-left);
 }
 
-.logo-middle {
-  stroke: var(--logo-middle);
+.logo-right {
+  fill: var(--logo-right);
 }
 
-.logo-stem {
-  stroke: var(--logo-stroke);
+.logo-dot {
+  fill: var(--logo-dot);
 }
 
 .masthead-actions {
@@ -776,28 +784,19 @@ textarea:focus-visible {
   padding-left: 32px;
 }
 
-/* Names a side by letter as well as color. */
-.side-badge {
-  width: 20px;
-  height: 20px;
+.side-dot {
+  width: 8px;
+  height: 8px;
   flex: none;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
+  border-radius: 2px;
 }
 
-.side-badge-a {
-  color: var(--removed-token-text);
-  background: var(--removed-token-bg);
+.side-dot-a {
+  background: var(--removed-dot);
 }
 
-.side-badge-b {
-  color: var(--added-token-text);
-  background: var(--added-token-bg);
+.side-dot-b {
+  background: var(--added-dot);
 }
 
 .sheet-count {
@@ -850,7 +849,7 @@ textarea:focus-visible {
 
 /* The whole card marks the focus, so the text never changes background. */
 .sheets:has(textarea:focus-visible) {
-  border-color: var(--text-faint);
+  border-color: var(--brand);
 }
 
 .swap-button {
@@ -876,9 +875,9 @@ textarea:focus-visible {
 }
 
 .swap-button:hover {
-  color: var(--ink-inverse);
-  border-color: var(--ink);
-  background: var(--ink);
+  color: var(--brand-text);
+  border-color: var(--brand);
+  background: var(--brand);
 }
 
 .swap-button:active {
@@ -932,8 +931,8 @@ textarea:focus-visible {
 }
 
 .segmented button[aria-pressed="true"] {
-  color: var(--ink-inverse);
-  background: var(--ink);
+  color: var(--brand-text);
+  background: var(--brand);
 }
 
 .text-button {
@@ -1066,7 +1065,7 @@ textarea:focus-visible {
 }
 
 .toggle[aria-pressed="true"] .toggle-switch {
-  background: var(--ink);
+  background: var(--brand);
 }
 
 .toggle[aria-pressed="true"] .toggle-switch::before {
@@ -1239,10 +1238,10 @@ textarea:focus-visible {
 
 .line-marker {
   justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  user-select: none;
+}
+
+.line-marker .side-dot {
+  margin-top: 6px;
 }
 
 .diff-cell code,
@@ -1287,13 +1286,11 @@ textarea:focus-visible {
   box-shadow: inset 3px 0 var(--added-edge);
 }
 
-.diff-cell-left.diff-cell-changed .line-number,
-.unified-line-removed .line-marker {
+.diff-cell-left.diff-cell-changed .line-number {
   color: var(--removed-text);
 }
 
-.diff-cell-right.diff-cell-changed .line-number,
-.unified-line-added .line-marker {
+.diff-cell-right.diff-cell-changed .line-number {
   color: var(--added-text);
 }
 
