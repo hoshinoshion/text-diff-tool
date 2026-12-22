@@ -1,0 +1,146 @@
+/* The color themes besides the default one, which is in globals.css. Each value
+   pairs the light and the dark color. A swatch uses its theme's own colors. */
+.palette-swatch[data-palette="mauve"] {
+  --sheet-a-token: light-dark(#c98fa5, #915c72);
+  --sheet-b-token: light-dark(#b594c3, #80618c);
+}
+
+:root:root[data-palette="sage"],
+.palette-swatch[data-palette="sage"] {
+  --sheet-a-bg: light-dark(#e2d6cf, #483930);
+  --sheet-b-bg: light-dark(#d5dbd3, #383f36);
+  --sheet-a-ink: light-dark(#3b2c22, #eee3dc);
+  --sheet-b-ink: light-dark(#2b3228, #e2e7e0);
+  --sheet-a-dot: light-dark(#8d5d3b, #dcb8a1);
+  --sheet-b-dot: light-dark(#5c7155, #b6c5b1);
+  --sheet-a-line: light-dark(#d6c4b9, #5b483b);
+  --sheet-b-line: light-dark(#c2cbbf, #465043);
+  --sheet-a-token: light-dark(#be9a82, #886650);
+  --sheet-b-token: light-dark(#97a991, #64745e);
+  --background: light-dark(#eff0ed, #181a16);
+  --foreground: light-dark(#272b23, #e6e8e4);
+  --popover: light-dark(#fbfbfa, #20231e);
+  --popover-foreground: light-dark(#272b23, #e6e8e4);
+  --border: light-dark(#d2d6d0, #373b34);
+  --paper: light-dark(#fbfbfa, #20231e);
+  --paper-sunk: light-dark(#f1f3f0, #252822);
+  --ink: light-dark(#272b23, #e6e8e4);
+  --rule: light-dark(#d2d6d0, #373b34);
+  --text-muted: light-dark(#5b6157, #a8ada4);
+  --text-faint: light-dark(#81867d, #747870);
+  --hover-bg: light-dark(#e0e2de, #32352f);
+  --pressed-bg: light-dark(#d4d6d1, #3e423b);
+  --bar-bg: light-dark(#eff0ee, #212320);
+  --ring: light-dark(#4f5e4a, #a5b5a0);
+  --brand: light-dark(#4f5e4a, #a5b5a0);
+  --brand-text: light-dark(#f7f9f7, #1c231a);
+  --logo-tile: light-dark(#4f5e4a, #566551);
+  --logo-left: #e2d6cf;
+  --logo-right: #c2cbbf;
+  --logo-dot: #d2b29e;
+}
+
+:root:root[data-palette="oat"],
+.palette-swatch[data-palette="oat"] {
+  --sheet-a-bg: light-dark(#d1dbdc, #323f41);
+  --sheet-b-bg: light-dark(#dfd8cf, #443b30);
+  --sheet-a-ink: light-dark(#243334, #dee8e9);
+  --sheet-b-ink: light-dark(#372e22, #ebe4dc);
+  --sheet-a-dot: light-dark(#417379, #a6c7cb);
+  --sheet-b-dot: light-dark(#7f6544, #d0bda6);
+  --sheet-a-line: light-dark(#bbccce, #3e5153);
+  --sheet-b-line: light-dark(#d1c6b9, #574a3b);
+  --sheet-a-token: light-dark(#87aaae, #557579);
+  --sheet-b-token: light-dark(#b59e83, #806b51);
+  --background: light-dark(#f2efec, #1d1914);
+  --foreground: light-dark(#2f281f, #ebe6e2);
+  --popover: light-dark(#fcfbfa, #26211c);
+  --popover-foreground: light-dark(#2f281f, #ebe6e2);
+  --border: light-dark(#d9d3cd, #403830);
+  --paper: light-dark(#fcfbfa, #26211c);
+  --paper-sunk: light-dark(#f4f2ef, #2b251f);
+  --ink: light-dark(#2f281f, #ebe6e2);
+  --rule: light-dark(#d9d3cd, #403830);
+  --text-muted: light-dark(#675d52, #b2a9a0);
+  --text-faint: light-dark(#8b8279, #7d756c);
+  --hover-bg: light-dark(#e5e1dc, #39332c);
+  --pressed-bg: light-dark(#dad4cf, #473f37);
+  --bar-bg: light-dark(#f2f0ed, #26221e);
+  --ring: light-dark(#675540, #beac97);
+  --brand: light-dark(#675540, #beac97);
+  --brand-text: light-dark(#faf8f6, #261f16);
+  --logo-tile: light-dark(#675540, #6e5d48);
+  --logo-left: #d1dbdc;
+  --logo-right: #d1c6b9;
+  --logo-dot: #a3c0c3;
+}
+
+:root:root[data-palette="mist"],
+.palette-swatch[data-palette="mist"] {
+  --sheet-a-bg: light-dark(#dfd8cd, #443b2d);
+  --sheet-b-bg: light-dark(#d1dae1, #333e46);
+  --sheet-a-ink: light-dark(#372e1f, #ebe5da);
+  --sheet-b-ink: light-dark(#25313a, #dee7ed);
+  --sheet-a-dot: light-dark(#826530, #d2bd9b);
+  --sheet-b-dot: light-dark(#4c6f86, #abc4d5);
+  --sheet-a-line: light-dark(#d1c7b6, #564b38);
+  --sheet-b-line: light-dark(#bccad4, #3f4f5a);
+  --sheet-a-token: light-dark(#b59f7c, #7f6b4a);
+  --sheet-b-token: light-dark(#8aa7bb, #577385);
+  --background: light-dark(#edf0f3, #151a1e);
+  --foreground: light-dark(#212b32, #e3e8ec);
+  --popover: light-dark(#fafbfc, #1d2327);
+  --popover-foreground: light-dark(#212b32, #e3e8ec);
+  --border: light-dark(#ced5db, #323b42);
+  --paper: light-dark(#fafbfc, #1d2327);
+  --paper-sunk: light-dark(#f0f3f5, #21272d);
+  --ink: light-dark(#212b32, #e3e8ec);
+  --rule: light-dark(#ced5db, #323b42);
+  --text-muted: light-dark(#54616a, #a2acb4);
+  --text-faint: light-dark(#7b868e, #6e787f);
+  --hover-bg: light-dark(#dde2e6, #2d353b);
+  --pressed-bg: light-dark(#d0d6db, #394249);
+  --bar-bg: light-dark(#eef0f3, #1f2327);
+  --ring: light-dark(#445c6c, #9cb3c3);
+  --brand: light-dark(#445c6c, #9cb3c3);
+  --brand-text: light-dark(#f6f9fb, #182229);
+  --logo-tile: light-dark(#445c6c, #4c6373);
+  --logo-left: #dfd8cd;
+  --logo-right: #bccad4;
+  --logo-dot: #c9b799;
+}
+
+:root:root[data-palette="lavender"],
+.palette-swatch[data-palette="lavender"] {
+  --sheet-a-bg: light-dark(#d7dad2, #3b3e33);
+  --sheet-b-bg: light-dark(#dcd6e6, #40384c);
+  --sheet-a-ink: light-dark(#2e3126, #e4e7df);
+  --sheet-b-ink: light-dark(#332b40, #e8e2f2);
+  --sheet-a-dot: light-dark(#646f4a, #bcc4aa);
+  --sheet-b-dot: light-dark(#77599e, #c9b5e7);
+  --sheet-a-line: light-dark(#c6cabd, #4a4f40);
+  --sheet-b-line: light-dark(#cdc3dc, #524662);
+  --sheet-a-token: light-dark(#9ea78c, #6b7359);
+  --sheet-b-token: light-dark(#ac97ca, #776493);
+  --background: light-dark(#f1eef5, #1b1721);
+  --foreground: light-dark(#2c2537, #e9e5ef);
+  --popover: light-dark(#fbfafd, #24202b);
+  --popover-foreground: light-dark(#2c2537, #e9e5ef);
+  --border: light-dark(#d7d1df, #3d3648);
+  --paper: light-dark(#fbfafd, #24202b);
+  --paper-sunk: light-dark(#f3f1f7, #292431);
+  --ink: light-dark(#2c2537, #e9e5ef);
+  --rule: light-dark(#d7d1df, #3d3648);
+  --text-muted: light-dark(#635a71, #aea7ba);
+  --text-faint: light-dark(#888095, #7a7285);
+  --hover-bg: light-dark(#e3e0e9, #37313f);
+  --pressed-bg: light-dark(#d7d3df, #443d4f);
+  --bar-bg: light-dark(#f1eff4, #242129);
+  --ring: light-dark(#5f5174, #b5a8cb);
+  --brand: light-dark(#5f5174, #b5a8cb);
+  --brand-text: light-dark(#f9f8fc, #231d2c);
+  --logo-tile: light-dark(#5f5174, #66587b);
+  --logo-left: #d7dad2;
+  --logo-right: #cdc3dc;
+  --logo-dot: #b6bda6;
+}

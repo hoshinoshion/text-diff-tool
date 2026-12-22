@@ -19,10 +19,10 @@ const favicon = await readFile(
 );
 
 test("server-renders the browser or cookie language", () => {
-  assert.match(layout, /title:\s*"Diff — Compare Two Texts"/);
-  assert.match(layout, /title:\s*"Diff · 文本对比"/);
+  assert.match(layout, /title:\s*"At Hand — Compare Two Texts"/);
+  assert.match(layout, /title:\s*"手边 · 文本对比"/);
   assert.match(layout, /generateMetadata/);
-  assert.match(layout, /<html lang=\{locale\} data-theme=\{theme \?\? undefined\}>/);
+  assert.match(layout, /<html lang=\{locale\} data-theme=\{theme \?\? undefined\} data-palette=\{palette\}>/);
   assert.match(layout, /<LocaleProvider initialLocale=\{locale\}>/);
   assert.match(requestLocale, /cookies\(\)/);
   assert.match(requestLocale, /headers\(\)/);
@@ -54,8 +54,13 @@ test("updates document language and metadata after a language change", () => {
   assert.match(page, /meta\[name="description"\]/);
 });
 
-test("uses the ink wordmark glyph as the favicon", () => {
-  assert.match(favicon, /fill="#1C1A16"/);
-  assert.match(favicon, /fill="#F2C3B8"/);
-  assert.match(favicon, /fill="#B6E0C6"/);
+test("draws the same logo in the header and the favicon", () => {
+  const logo = page.match(/function LogoMark\(\) \{[\s\S]*?\n\}/)?.[0] ?? "";
+  const paths = (source) => [...source.matchAll(/ d="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(paths(logo).length, 2);
+  assert.deepEqual(paths(logo), paths(favicon));
+});
+
+test("presents the texts as two equal sides, not an old and a new version", () => {
+  assert.doesNotMatch(page, /较早|较新|改动|修改前|修改后|\b(earlier|newer) version/);
 });

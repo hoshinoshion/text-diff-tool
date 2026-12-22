@@ -27,6 +27,8 @@ The Worker is connected to this repository through Cloudflare Workers Builds, so
 - build command: `npm test`
 - deploy command: `npm run deploy -- --name text-diff-tool --skip-build`
 
+Pushes to other branches build a preview, and Cloudflare comments its URL on the pull request. This needs the empty `previews` block in `wrangler.jsonc`.
+
 A failing test therefore blocks deployment. Keep the `build`, `test` and `deploy` scripts compatible with these commands.
 
 The Worker's settings are in `wrangler.jsonc`. `vinext-cloudflare deploy` refuses to run without that file, and it also checks the source text of `vite.config.ts` for a static `cloudflare` import. Don't add a `cloudflare.config.ts`: it switches the deploy to the `cf` CLI, which rejects `--name`. Check deploy changes with `npm run deploy -- --name text-diff-tool --skip-build --dry-run`.
@@ -44,7 +46,7 @@ This is a single-page text diff tool built on vinext, which provides the Next.js
 Both are rendered on the server so the page doesn't flicker on load:
 
 - `lib/request-locale.ts` reads the cookies and `Accept-Language`.
-- `app/layout.tsx` sets `<html lang>` and `data-theme`, then passes the initial values to the client through `app/locale-provider.tsx` and `app/theme-provider.tsx`.
+- `app/layout.tsx` sets `<html lang>` and `data-theme` and `data-palette`, then passes the initial values to the client through `app/locale-provider.tsx` and `app/theme-provider.tsx`.
 - `app/page.tsx` reads them with `useSyncExternalStore`, using the context value as the server snapshot to avoid hydration mismatches.
 
 The UI strings live in the `translations` object in `app/page.tsx`. The page title and description also appear in `metadataByLocale` in `app/layout.tsx`. Both have `en` and `zh-CN` entries, and both must stay in sync.
@@ -72,7 +74,7 @@ The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't us
 
 - `lib/text-file.ts` decodes opened and dropped files. It returns null for binary files.
 - `lib/saved-texts.ts` keeps the texts in `localStorage`, only while the "Keep text" option is on. The entry's existence is what records that the option is on.
-- Changes the browser's own undo can't restore (clearing, opening a file) go through `replaceTexts` in `app/page.tsx`, which offers an undo toast.
+- Clearing and opening a file go through `replaceTexts` in `app/page.tsx`, which offers an undo toast.
 
 ### Keeping the UI responsive
 
@@ -82,9 +84,27 @@ The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't us
   - if a Web Worker is unavailable or fails, the diff runs on the main thread instead.
 
   The worker file uses relative imports only.
-- **Folding.** `lib/diff-view.ts` turns rows into display items, replacing long unchanged runs with fold markers. Folding turns on automatically above `AUTO_FOLD_ROW_THRESHOLD` rows.
-- **Rendering.** `app/page.tsx` renders the display items in batches of `RENDER_BATCH_SIZE` through the memoized `DiffTable`, so a keystroke doesn't re-render the result.
-- **Narrow screens.** Screens up to 760px wide (`NARROW_SCREEN_QUERY`) get a single unified column instead of side-by-side panes.
+- **Drawing.** CodeMirror draws only the lines near the viewport, so long texts stay cheap. The page never renders all rows, except in the server-rendered `StaticComparison` that the editors replace.
+
+### Editors (`lib/compare-view.ts`)
+
+Editing and comparing happen in the same place: two CodeMirror editors that mark their differences. `app/page.tsx` owns the texts and the options, and `CompareView` shows them. Typing goes out through `onEdit`; everything else comes in through `setTexts`, `setRows`, `setLabels` and `setWrapLines`.
+
+- **Marks.** `setRows` takes the diff and the texts it was made for. It draws nothing until the editors hold those texts, and nothing while an input method is composing, because redrawing would break Chinese input.
+- **Alignment.** `lib/align.ts` plans spacers that give each row the same height on both sides. Only rows that both editors have drawn are measured. Don't make the other spacers depend on estimated heights: spacers change the estimates, and the plan then never settles.
+- **Scrolling.** The side in use leads and the other follows a shared row, not the same offset, because the undrawn parts can differ in height.
+- **Folding.** `lib/diff-view.ts` finds the runs to fold: every matching line, without context, so that the option visibly works on short texts too. It is off until asked for, so that pasted text never seems to vanish. A fold isn't placed over the cursor.
+- **CodeMirror version.** Keep `@codemirror/view` on 6.43.x for now. With a spacer after the last line, replacing all text through an input method adds an empty line in 6.44.1 and 6.44.3, and freezes the page in 6.44.4. Before upgrading, select all and insert text without a key press (Playwright's `keyboard.insertText`).
+- **Widget size.** CodeMirror doesn't count margins, so space around a block widget must be padding.
+- **Small screens.** Below `COMPACT_SCREEN_QUERY` the options move from the bars to a panel. Up to 760px wide the panes stack.
+
+### Wording and logo
+
+The page compares two equal texts, A and B, not an old and a new version, so UI strings say "difference", never "change". The `removed`/`added` names in the code and tokens stand for sides A and B.
+
+The name is 手边 in Chinese and At Hand in English (`name` in `translations`).
+
+`LogoMark` in `app/page.tsx` and `public/favicon.svg` hold the same drawing. `public/apple-touch-icon.png` and `public/og-image.png` are rendered from it.
 
 ### Styling
 
@@ -93,6 +113,10 @@ The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't us
 - Light values are defined on `:root`.
 - Dark values appear twice: once inside `@media (prefers-color-scheme: dark)` for `:root:not([data-theme="light"])`, and once for `:root[data-theme="dark"]`. Update both blocks together.
 - Component rules must use tokens. A test fails if a hex color appears outside the token blocks.
+- `.pane-a` and `.pane-b` set the `--side-*` colors, and everything inside a pane uses those.
+- **Color themes.** `lib/palette.ts` lists them, the visitor's choice is in a cookie, and the server renders it as `data-palette`. The default, `mauve`, is in `app/globals.css`, and the others override the same tokens in `app/themes.css`. All sides have the same OKLCH lightness as the default pink, with other hues and as little or less chroma, because green, blue and yellow look more saturated at the same chroma. `PALETTE_BAR_COLORS` repeats each `--bar-bg`.
+- Rules for the editors start with `.pane .cm-editor`, which outranks the styles CodeMirror adds.
+- Headings and the wordmark use `--font-heading`, a self-hosted subset of Noto Serif SC in `public/fonts/`. It holds printable ASCII and only the Chinese characters that the current headings use. A heading with a new character needs a new subset (`pyftsubset` on the weight 600 instance), or that character falls back to a system font.
 - The Tailwind `dark:` variant is redefined in the same file to follow these rules.
 
 Only `sonner` remains from shadcn in `components/ui/`. It is vendored, and some lint rules are relaxed for it. The page's own controls are plain buttons styled in `app/globals.css`.
@@ -103,5 +127,5 @@ The tests use `node:test`.
 
 - **Loading TypeScript.** Test files load `.ts` modules through Vite's `ssrLoadModule`, because Node 22.13 can't strip types. Each such file needs its own HMR port (24679, 24680, …).
 - **Rendered page.** `tests/rendered-html.test.mjs` runs the built Worker in Node, so it replaces the `cloudflare:workers` module with an empty one. Its requests need a browser user agent, because vinext streams the metadata for clients that send none.
-- **Source-text tests.** `tests/diff-layout.test.mjs` and `tests/localization.test.mjs` assert on the source text of `app/page.tsx`, `app/layout.tsx` and `app/globals.css` with regexes. Renaming identifiers or classes they mention breaks them, so update them along with the code.
+- **Source-text tests.** `tests/diff-layout.test.mjs` and `tests/localization.test.mjs` assert on the source text of `app/page.tsx`, `app/layout.tsx`, `app/globals.css` and `lib/compare-view.ts` with regexes. Renaming identifiers or classes they mention breaks them, so update them along with the code.
 - **Fuzz tests.** The fuzz tests in `tests/diff-engine.test.mjs` use fixed seeds, so their failures reproduce.
