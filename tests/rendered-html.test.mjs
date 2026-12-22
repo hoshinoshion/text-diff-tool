@@ -63,7 +63,7 @@ test("renders English when the browser does not request Chinese", async () => {
   assert.match(html, /<title>At Hand — Compare Two Texts<\/title>/i);
   assert.match(
     html,
-    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']Compare two texts, choose A or B for each difference, and copy the merged result\. Your text stays in your browser\.["'])[^>]*>/i,
+    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']Compare two texts and see every difference as you type\. Your text stays in your browser\.["'])[^>]*>/i,
   );
   assert.doesNotMatch(html, /\bname=["']codex-preview["']/i);
 });
@@ -77,7 +77,7 @@ test("server-renders Chinese for a Chinese browser", async () => {
   assert.match(html, /<title>手边 · 文本对比<\/title>/i);
   assert.match(
     html,
-    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']对比两份文本，逐处选 A 或 B，复制合并后的文本。文本不会上传。["'])[^>]*>/i,
+    /<meta(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']对比两份文本，边改边看差异。文本不会上传。["'])[^>]*>/i,
   );
   assert.match(html, />文本对比</);
   assert.doesNotMatch(html, /<html[^>]+lang=["']en["']/i);

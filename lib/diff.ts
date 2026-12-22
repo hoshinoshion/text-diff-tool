@@ -1317,53 +1317,6 @@ function createSideWriter(tokens: Token[]) {
   };
 }
 
-/** A stretch of both lines, either unchanged or different as a whole. */
-export type InlinePart = { changed: boolean; left: string; right: string };
-
-export type InlineDiff = InlineSegments & { parts: InlinePart[] };
-
-/** Pairs up both sides' text, token by token, as one sequence of parts. */
-function createPartWriter(leftTokens: Token[], rightTokens: Token[]) {
-  const parts: InlinePart[] = [];
-  let leftPosition = 0;
-  let rightPosition = 0;
-  const textOf = (tokens: Token[], start: number, end: number) =>
-    tokens
-      .slice(start, end)
-      .map((token) => token.text)
-      .join("");
-
-  const write = (changed: boolean, leftEnd: number, rightEnd: number) => {
-    const left = textOf(leftTokens, leftPosition, leftEnd);
-    const right = textOf(rightTokens, rightPosition, rightEnd);
-    leftPosition = Math.max(leftPosition, leftEnd);
-    rightPosition = Math.max(rightPosition, rightEnd);
-    if (!left && !right) return;
-    const previous = parts.at(-1);
-    if (previous?.changed === changed) {
-      previous.left += left;
-      previous.right += right;
-    } else {
-      parts.push({ changed, left, right });
-    }
-  };
-
-  return {
-    parts,
-    /** Everything before these token indexes is unchanged. */
-    writeSame: (leftEnd: number, rightEnd: number) => write(false, leftEnd, rightEnd),
-    /** Takes the token indexes that differ, in order. */
-    writeChange(removed: number[], added: number[]) {
-      write(false, removed[0] ?? leftPosition, added[0] ?? rightPosition);
-      write(
-        true,
-        (removed.at(-1) ?? leftPosition - 1) + 1,
-        (added.at(-1) ?? rightPosition - 1) + 1,
-      );
-    },
-  };
-}
-
 /**
  * Highlights changes within a pair of lines word by word. Chinese and
  * Japanese text is compared character by character. Differences that the
@@ -1374,7 +1327,7 @@ export function inlineDiff(
   rightText: string,
   whitespace: WhitespaceMode = "none",
   ignoreCase = false,
-): InlineDiff {
+): InlineSegments {
   const leftTokens = splitTokens(leftText);
   const rightTokens = splitTokens(rightText);
   const comparedIndexes = (tokens: Token[]) =>
@@ -1393,7 +1346,6 @@ export function inlineDiff(
   const rightKeys = rightIndexes.map((index) => tokenKey(rightTokens[index]));
   const left = createSideWriter(leftTokens);
   const right = createSideWriter(rightTokens);
-  const parts = createPartWriter(leftTokens, rightTokens);
   // Positions in leftIndexes and rightIndexes.
   let removed: number[] = [];
   let added: number[] = [];
@@ -1415,21 +1367,8 @@ export function inlineDiff(
       );
       for (const position of removed.slice(0, equal.left)) writeLeft(position, "same");
       for (const position of added.slice(0, equal.right)) writeRight(position, "same");
-      if (equal.left) {
-        parts.writeSame(
-          leftIndexes[removed[equal.left - 1]] + 1,
-          rightIndexes[added[equal.right - 1]] + 1,
-        );
-      }
       removed = removed.slice(equal.left);
       added = added.slice(equal.right);
-    }
-
-    if (removed.length || added.length) {
-      parts.writeChange(
-        removed.map((position) => leftIndexes[position]),
-        added.map((position) => rightIndexes[position]),
-      );
     }
 
     const leftIndex = leftIndexes[removed[0]];
@@ -1461,7 +1400,6 @@ export function inlineDiff(
       flushChange();
       writeLeft(edit.leftIndex, "same");
       writeRight(edit.rightIndex, "same");
-      parts.writeSame(leftIndexes[edit.leftIndex] + 1, rightIndexes[edit.rightIndex] + 1);
     } else if (edit.kind === "removed") {
       removed.push(edit.leftIndex);
     } else {
@@ -1471,14 +1409,13 @@ export function inlineDiff(
   flushChange();
   left.finish();
   right.finish();
-  parts.writeSame(leftTokens.length, rightTokens.length);
 
-  return { left: left.segments, right: right.segments, parts: parts.parts };
+  return { left: left.segments, right: right.segments };
 }
 
 export type TextCount = { lines: number; characters: number };
 
-export type DetailedRow = DiffRow & { segments: InlineDiff | null };
+export type DetailedRow = DiffRow & { segments: InlineSegments | null };
 
 export type DiffResult = {
   rows: DetailedRow[];

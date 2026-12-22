@@ -2,15 +2,14 @@
 
 # At Hand (手边)
 
-A text comparison tool that runs entirely in the browser. Paste two texts, read them merged into one or side by side, choose A or B for each difference, and copy the result.
+A text comparison tool that runs entirely in the browser. Edit two texts and see every difference as you type.
 
 Production URL: [diff.hoshinoshion.com](https://diff.hoshinoshion.com)
 
 ## Features
 
-- Two views: both texts merged into one reading text, or side by side
-- Choose Text A or Text B for each difference, or for all remaining ones, then copy the merged text
-- A list of all differences, and keys to move (`J`/`K`) and choose (`1`/`2`)
+- Side-by-side editing with real-time comparison
+- Buttons that jump to the previous or next difference
 - Reliable alignment for lines that differ or that only one text has
 - Word-level inline highlighting for English and other spaced languages, character-level for Chinese and Japanese
 - Handles long documents, repeated lines, blank lines, trailing newlines, and Unicode text
@@ -23,9 +22,9 @@ Production URL: [diff.hoshinoshion.com](https://diff.hoshinoshion.com)
 - Undo for clearing the text or opening a file
 - Optionally keep the text in this browser across reloads (off by default)
 - Optional line wrapping
-- Side by side becomes a single column on narrow screens
+- The result becomes a single column on narrow screens
 - Light and dark themes that follow the system or a manual choice
-- Synchronized scrolling of the editors and of the side-by-side panes
+- Synchronized editor heights and scrolling, and sideways scrolling of the result
 - English and Simplified Chinese interface
 - Automatic browser-language detection with a persistent manual language switch
 - Fully local text processing: pasted content is never uploaded, and the Content Security Policy blocks connections to every other origin except Cloudflare Web Analytics

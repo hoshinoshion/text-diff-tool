@@ -61,13 +61,22 @@ export function buildDisplayItems(
   return items;
 }
 
-/** Row index where each run of changed rows starts. */
-export function findChangeStarts(rows: DiffRow[]) {
+/**
+ * Row index where each difference starts. A line that both texts have in
+ * different versions counts by itself. A run of lines that only one text has
+ * counts once.
+ */
+export function findDifferenceStarts(rows: DiffRow[]) {
   const starts: number[] = [];
   rows.forEach((row, index) => {
-    if (row.kind === "changed" && rows[index - 1]?.kind !== "changed") {
-      starts.push(index);
-    }
+    if (row.kind !== "changed") return;
+    const previous = rows[index - 1];
+    const continuesRun =
+      previous?.kind === "changed" &&
+      !(row.left && row.right) &&
+      Boolean(previous.left) === Boolean(row.left) &&
+      Boolean(previous.right) === Boolean(row.right);
+    if (!continuesRun) starts.push(index);
   });
   return starts;
 }

@@ -20,7 +20,7 @@ after(async () => {
 });
 
 const { buildRows } = await vite.ssrLoadModule("/lib/diff.ts");
-const { buildDisplayItems, findChangeStarts } = await vite.ssrLoadModule("/lib/diff-view.ts");
+const { buildDisplayItems, findDifferenceStarts } = await vite.ssrLoadModule("/lib/diff-view.ts");
 
 const lines = (count, change) =>
   Array.from({ length: count }, (_, index) =>
@@ -63,8 +63,13 @@ test("does not fold runs that are barely longer than the context", () => {
   assert.equal(items.every((item) => item.type === "row"), true);
 });
 
-test("finds the first row of each change", () => {
-  const rows = buildRows("a\nb\nc\nd\ne", "a\nX\nY\nd\nZ", "none");
-  assert.deepEqual(findChangeStarts(rows), [1, 4]);
-  assert.deepEqual(findChangeStarts(buildRows("a", "a", "none")), []);
+test("counts each differing line, and a run that only one text has once", () => {
+  const starts = (left, right) => findDifferenceStarts(buildRows(left, right, "none"));
+  assert.deepEqual(
+    starts("open 9:00\nclose 17:30\nsame", "open 8:00\nclose 20:00\nsame"),
+    [0, 1],
+  );
+  assert.deepEqual(starts("start\nend", "start\none\ntwo\nthree\nend"), [1]);
+  assert.deepEqual(starts("one\ntwo\nend", "end"), [0]);
+  assert.deepEqual(starts("a", "a"), []);
 });
