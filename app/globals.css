@@ -1152,13 +1152,53 @@ button:focus-visible {
 
 .pane .cm-editor .cm-scroller {
   overscroll-behavior: contain;
-  scrollbar-color: transparent transparent;
+  scrollbar-color: color-mix(in srgb, currentColor 45%, transparent) transparent;
   scrollbar-width: thin;
-  transition: scrollbar-color 200ms;
 }
 
-.pane .cm-editor .cm-scroller[data-scrollbar="visible"] {
-  scrollbar-color: color-mix(in srgb, currentColor 45%, transparent) transparent;
+/* Where scrollbars take up space, lib/overlay-scrollbars.ts draws floating ones. */
+.pane .cm-editor[data-scrollbars] .cm-scroller {
+  scrollbar-width: none;
+}
+
+.scroll-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 45%, transparent) padding-box;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  transition: opacity 200ms;
+}
+
+.scroll-thumb:hover,
+.scroll-thumb:active {
+  background-color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.scroll-thumb-y {
+  width: 12px;
+  margin-left: -12px;
+}
+
+.scroll-thumb-x {
+  height: 12px;
+  margin-top: -12px;
+}
+
+[data-scrollbars="visible"] > .scroll-thumb {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (forced-colors: active) {
+  .scroll-thumb {
+    background-color: CanvasText;
+  }
 }
 
 .pane .cm-editor .cm-content {

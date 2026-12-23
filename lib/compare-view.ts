@@ -35,14 +35,12 @@ import {
 } from "./align";
 import type { DetailedRow } from "./diff";
 import { buildDisplayItems } from "./diff-view";
+import { addOverlayScrollbars } from "./overlay-scrollbars";
 import type { Texts } from "./saved-texts";
 
 const SIDES = ["left", "right"] as const;
 const FLASH_MS = 1_200;
 const MAX_ALIGN_ROUNDS = 6;
-const SCROLLBAR_LINGER_MS = 1_000;
-/** How close to a scrollbar's edge the mouse has to come to show it. */
-const SCROLLBAR_REACH = 24;
 
 export type CompareViewLabels = {
   names: Texts;
@@ -347,7 +345,9 @@ export class CompareView {
       }
       const syncScroll = () => this.syncScroll();
       scrollDOM.addEventListener("scroll", syncScroll, { passive: true });
-      this.cleanUps.push(this.autoHideScrollbar(side));
+      this.cleanUps.push(
+        addOverlayScrollbars(dom, scrollDOM, () => side === this.activeSide),
+      );
       // Redrawing around the text being composed can break an input method, so
       // the marks wait until it is done.
       const resume = () => window.setTimeout(() => this.render());
@@ -456,52 +456,6 @@ export class CompareView {
         yMargin: view.scrollDOM.clientHeight / 3,
       }),
     });
-  }
-
-  /**
-   * Shows the scrollbar only while this side scrolls or the mouse is near it,
-   * because Windows draws it all the time. Its space stays, so nothing shifts.
-   */
-  private autoHideScrollbar(side: Side) {
-    const { scrollDOM } = this.views[side];
-    let timer = 0;
-    let near = false;
-    const show = () => {
-      scrollDOM.dataset.scrollbar = "visible";
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (!near) delete scrollDOM.dataset.scrollbar;
-      }, SCROLLBAR_LINGER_MS);
-    };
-    const onScroll = () => {
-      // The other side only follows.
-      if (side === this.activeSide) show();
-    };
-    const setNear = (value: boolean) => {
-      if (near === value) return;
-      near = value;
-      show();
-    };
-    const onPointerMove = (event: PointerEvent) => {
-      const { right, bottom } = scrollDOM.getBoundingClientRect();
-      setNear(
-        event.pointerType === "mouse" &&
-          ((scrollDOM.scrollHeight > scrollDOM.clientHeight &&
-            right - event.clientX <= SCROLLBAR_REACH) ||
-            (scrollDOM.scrollWidth > scrollDOM.clientWidth &&
-              bottom - event.clientY <= SCROLLBAR_REACH)),
-      );
-    };
-    const onPointerLeave = () => setNear(false);
-    scrollDOM.addEventListener("scroll", onScroll, { passive: true });
-    scrollDOM.addEventListener("pointermove", onPointerMove, { passive: true });
-    scrollDOM.addEventListener("pointerleave", onPointerLeave);
-    return () => {
-      window.clearTimeout(timer);
-      scrollDOM.removeEventListener("scroll", onScroll);
-      scrollDOM.removeEventListener("pointermove", onPointerMove);
-      scrollDOM.removeEventListener("pointerleave", onPointerLeave);
-    };
   }
 
   private labelExtensions(side: Side): Extension {
