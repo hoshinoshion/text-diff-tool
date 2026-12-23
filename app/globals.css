@@ -1152,8 +1152,13 @@ button:focus-visible {
 
 .pane .cm-editor .cm-scroller {
   overscroll-behavior: contain;
-  scrollbar-color: color-mix(in srgb, currentColor 45%, transparent) transparent;
+  scrollbar-color: transparent transparent;
   scrollbar-width: thin;
+  transition: scrollbar-color 200ms;
+}
+
+.pane .cm-editor .cm-scroller[data-scrollbar="visible"] {
+  scrollbar-color: color-mix(in srgb, currentColor 45%, transparent) transparent;
 }
 
 .pane .cm-editor .cm-content {

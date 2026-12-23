@@ -40,7 +40,7 @@ import {
 } from "@/lib/diff";
 import type { Side } from "@/lib/align";
 import { CompareView, type CompareViewLabels } from "@/lib/compare-view";
-import { findChangeStarts } from "@/lib/diff-view";
+import { findAdjacentChange, findChangeStarts } from "@/lib/diff-view";
 import {
   isLocale,
   LANGUAGE_COOKIE_KEY,
@@ -844,23 +844,9 @@ export default function Home() {
   });
 
   const visitChange = (step: 1 | -1) => {
-    const count = differenceCount;
-    if (!count) return;
-    let index: number;
-    if (currentChange !== null) {
-      index = currentChange + step;
-    } else {
-      // After an edit, continue from where it was made.
-      const editedRow = compareView.current?.lastEditedRow() ?? null;
-      const following =
-        editedRow === null ? 0 : changeStarts.findIndex((start) => start > editedRow);
-      index = following === -1 ? count : following;
-      if (step === -1) {
-        index =
-          editedRow === null ? -1 : changeStarts.findLastIndex((start) => start < editedRow);
-      }
-    }
-    index = (index + count) % count;
+    if (!differenceCount) return;
+    const row = compareView.current?.cursorRow() ?? null;
+    const index = findAdjacentChange(rows, changeStarts, row, step);
     setVisitedChange({ rows, index });
     compareView.current?.reveal(changeStarts[index]);
   };
