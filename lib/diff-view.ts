@@ -28,6 +28,26 @@ export function buildDisplayItems(rows: DiffRow[], fold: boolean) {
   return items;
 }
 
+/**
+ * The change before or after a row, wrapping around at the ends. A row inside a
+ * change counts as being at that change. Without a row, it starts from the ends.
+ */
+export function findAdjacentChange(
+  rows: DiffRow[],
+  starts: number[],
+  row: number | null,
+  step: 1 | -1,
+) {
+  if (row === null) return step === 1 ? 0 : starts.length - 1;
+  if (step === 1) {
+    const next = starts.findIndex((start) => start > row);
+    return next === -1 ? 0 : next;
+  }
+  const upToRow = starts.findLastIndex((start) => start <= row);
+  const previous = rows[row]?.kind === "changed" ? upToRow - 1 : upToRow;
+  return previous < 0 ? starts.length - 1 : previous;
+}
+
 /** Row index where each run of changed rows starts. */
 export function findChangeStarts(rows: DiffRow[]) {
   const starts: number[] = [];

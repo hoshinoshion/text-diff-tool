@@ -35,6 +35,7 @@ import {
 } from "./align";
 import type { DetailedRow } from "./diff";
 import { buildDisplayItems } from "./diff-view";
+import { addOverlayScrollbars } from "./overlay-scrollbars";
 import type { Texts } from "./saved-texts";
 
 const SIDES = ["left", "right"] as const;
@@ -267,7 +268,8 @@ export class CompareView {
   private expanded: { from: number; to: number }[] = [];
   /** The side the person is using. The other side follows its scrolling. */
   private activeSide: Side = "left";
-  private lastEdit: { side: Side; line: number } | null = null;
+  /** The side the cursor was last placed in, also after a button took the focus. */
+  private cursorSide: Side | null = null;
   private alignFrame = 0;
   private flashTimer = 0;
   private readonly labelConfig = new Compartment();
@@ -312,14 +314,14 @@ export class CompareView {
                 );
                 if (!byPage) {
                   this.activeSide = side;
-                  this.lastEdit = {
-                    side,
-                    line: update.state.doc.lineAt(update.state.selection.main.head).number,
-                  };
+                  this.cursorSide = side;
                   const text = update.state.doc.toString();
                   this.texts = { ...this.texts, [side]: text };
                   this.onEdit(side, text);
                 }
+              }
+              if (update.selectionSet || (update.focusChanged && update.view.hasFocus)) {
+                this.cursorSide = side;
               }
               const onlySpacers = update.transactions.some((transaction) =>
                 transaction.effects.some((effect) => effect.is(setSpacers)),
@@ -343,6 +345,9 @@ export class CompareView {
       }
       const syncScroll = () => this.syncScroll();
       scrollDOM.addEventListener("scroll", syncScroll, { passive: true });
+      this.cleanUps.push(
+        addOverlayScrollbars(dom, scrollDOM, () => side === this.activeSide),
+      );
       // Redrawing around the text being composed can break an input method, so
       // the marks wait until it is done.
       const resume = () => window.setTimeout(() => this.render());
@@ -376,7 +381,7 @@ export class CompareView {
       });
       view.scrollDOM.scrollTop = 0;
       this.expanded = [];
-      this.lastEdit = null;
+      this.cursorSide = null;
     }
     this.texts = texts;
   }
@@ -410,15 +415,17 @@ export class CompareView {
     }
   }
 
-  /** The row the person last edited, to continue from there. */
-  lastEditedRow() {
-    const edit = this.lastEdit;
-    if (!edit) return null;
-    const index = this.rows.findIndex((row) => (row[edit.side]?.number ?? 0) >= edit.line);
+  /** The row the cursor is in, or null if it was never placed in these texts. */
+  cursorRow() {
+    const side = this.cursorSide;
+    if (!side) return null;
+    const { doc, selection } = this.views[side].state;
+    const line = doc.lineAt(selection.main.head).number;
+    const index = this.rows.findIndex((row) => (row[side]?.number ?? 0) >= line);
     return index === -1 ? this.rows.length : index;
   }
 
-  /** Scrolls to a run of differing rows and briefly highlights it. */
+  /** Moves the cursor to a run of differing rows and briefly highlights it. */
   reveal(start: number) {
     if (!this.isCurrent() || !this.rows[start]) return;
     let end = start;
@@ -443,6 +450,7 @@ export class CompareView {
     const view = this.views[side];
     const line = view.state.doc.line(this.rows[start][side]!.number);
     view.dispatch({
+      selection: { anchor: line.from },
       effects: EditorView.scrollIntoView(line.from, {
         y: "start",
         yMargin: view.scrollDOM.clientHeight / 3,

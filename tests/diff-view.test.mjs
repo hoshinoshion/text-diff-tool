@@ -20,7 +20,7 @@ after(async () => {
 });
 
 const { buildRows } = await vite.ssrLoadModule("/lib/diff.ts");
-const { buildDisplayItems, findChangeStarts } = await vite.ssrLoadModule("/lib/diff-view.ts");
+const { buildDisplayItems, findAdjacentChange, findChangeStarts } = await vite.ssrLoadModule("/lib/diff-view.ts");
 
 const lines = (count, change) =>
   Array.from({ length: count }, (_, index) =>
@@ -56,4 +56,23 @@ test("finds the first row of each change", () => {
   const rows = buildRows("a\nb\nc\nd\ne", "a\nX\nY\nd\nZ", "none");
   assert.deepEqual(findChangeStarts(rows), [1, 4]);
   assert.deepEqual(findChangeStarts(buildRows("a", "a", "none")), []);
+});
+
+test("finds the change before and after the cursor", () => {
+  // Changes at rows 1-2, 4 and 6.
+  const rows = buildRows("a\nb\nc\nd\ne\nf\ng\nh", "a\nX\nY\nd\nZ\nf\nW\nh", "none");
+  const starts = findChangeStarts(rows);
+  assert.deepEqual(starts, [1, 4, 6]);
+  const next = (row) => findAdjacentChange(rows, starts, row, 1);
+  const previous = (row) => findAdjacentChange(rows, starts, row, -1);
+
+  assert.deepEqual([next(null), previous(null)], [0, 2]);
+  assert.deepEqual([next(3), previous(3)], [1, 0]);
+  // Anywhere inside a change counts as being at it.
+  assert.deepEqual([next(2), previous(2)], [1, 2]);
+  assert.deepEqual([next(4), previous(4)], [2, 0]);
+  // Both directions wrap around.
+  assert.deepEqual([next(0), previous(0)], [0, 2]);
+  assert.deepEqual([next(7), previous(7)], [0, 2]);
+  assert.deepEqual([next(rows.length), previous(rows.length)], [0, 2]);
 });
