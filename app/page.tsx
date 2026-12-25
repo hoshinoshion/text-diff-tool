@@ -4,6 +4,7 @@ import {
   type DragEvent,
   type RefObject,
   useCallback,
+  useDeferredValue,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -39,6 +40,15 @@ import {
   type WhitespaceMode,
 } from "@/lib/diff";
 import type { Side } from "@/lib/align";
+import { grammarFor, loadHighlighting } from "@/lib/code-highlight";
+import {
+  CODE_LANGUAGE_NAMES,
+  CODE_LANGUAGES,
+  type CodeLanguageChoice,
+  detectLanguages,
+  languageOfFile,
+  type SideLanguages,
+} from "@/lib/code-language";
 import { CompareView, type CompareViewLabels } from "@/lib/compare-view";
 import { findAdjacentChange, findChangeStarts } from "@/lib/diff-view";
 import {
@@ -80,6 +90,7 @@ const NO_ROWS: DetailedRow[] = [];
 let sessionLocale: Locale | null = null;
 
 const EMPTY_TEXTS: Texts = { left: "", right: "" };
+const NO_LANGUAGES: SideLanguages = { left: null, right: null };
 const EXAMPLE_TEXTS: Record<Locale, Texts> = {
   en: {
     left: `Lemon Pound Cake
@@ -193,6 +204,10 @@ const translations = {
     whitespaceAll: "Ignore all",
     whitespaceAllTitle: "Leave spaces and tabs out of the comparison, like git diff -w",
     wrapLines: "Wrap lines",
+    highlight: "Highlighting",
+    highlightAuto: "Auto",
+    highlightOff: "Off",
+    highlightFailure: "Couldn’t load the highlighting",
     foldMatching: "Hide matching",
     foldMatchingTitle: "Show only the lines that differ",
     nothingToFold: "No matching lines to hide",
@@ -298,6 +313,10 @@ const translations = {
     whitespaceAll: "全部忽略",
     whitespaceAllTitle: "完全不比较空格和制表符（同 git diff -w）",
     wrapLines: "自动换行",
+    highlight: "代码高亮",
+    highlightAuto: "自动",
+    highlightOff: "关闭",
+    highlightFailure: "无法加载代码高亮",
     foldMatching: "隐藏相同行",
     foldMatchingTitle: "只显示有差异的行",
     nothingToFold: "没有可隐藏的相同行",
@@ -563,6 +582,9 @@ export default function Home() {
     () => false,
   );
   const [editedTexts, setEditedTexts] = useState<Texts>(EMPTY_TEXTS);
+  const [languageChoice, setLanguageChoice] = useState<CodeLanguageChoice>("auto");
+  /** What the names of the opened files say, while their texts are there. */
+  const [fileLanguages, setFileLanguages] = useState(NO_LANGUAGES);
   const [keepText, setKeepText] = useState(false);
   const [savedTextsChecked, setSavedTextsChecked] = useState(false);
   const [ignoreCase, setIgnoreCase] = useState(false);
@@ -602,8 +624,9 @@ export default function Home() {
     }
   }
 
-  const editText = (side: Side, text: string) => {
+  const editText = (side: Side, text: string, replaced: boolean) => {
     toast.dismiss(UNDO_TOAST_ID);
+    if (replaced) setFileLanguages((languages) => ({ ...languages, [side]: null }));
     setEditedTexts((currentTexts) => ({
       ...currentTexts,
       [side]: text,
@@ -652,7 +675,7 @@ export default function Home() {
       { left: latest.leftText, right: latest.rightText },
       latest.viewLabels,
       latest.wrapLines,
-      (side, text) => latestView.current.editText(side, text),
+      (side, text, replaced) => latestView.current.editText(side, text, replaced),
     );
     compareView.current = view;
     // Ready for pasting, unless the person already went somewhere else.
@@ -688,6 +711,38 @@ export default function Home() {
       foldMatching,
     );
   }, [editorsReady, pending, markedRows, leftText, rightText, foldMatching]);
+
+  // Judging the language can wait until the typed text is on screen.
+  const textsToJudge = useDeferredValue(editedTexts);
+  const detectedLanguages = useMemo(
+    () => detectLanguages(textsToJudge, fileLanguages),
+    [textsToJudge, fileLanguages],
+  );
+  const pickedLanguage = languageChoice === "none" ? null : languageChoice;
+  const languages =
+    pickedLanguage === "auto"
+      ? detectedLanguages
+      : { left: pickedLanguage, right: pickedLanguage };
+  const leftGrammar = grammarFor(languages.left, textsToJudge.left);
+  const rightGrammar = grammarFor(languages.right, textsToJudge.right);
+  const picked = pickedLanguage !== null && pickedLanguage !== "auto";
+  const { highlightFailure } = t;
+  useEffect(() => {
+    if (!editorsReady) return;
+    let outdated = false;
+    const load = (grammar: typeof leftGrammar) => (grammar ? loadHighlighting(grammar) : []);
+    Promise.all([load(leftGrammar), load(rightGrammar)])
+      .then(([left, right]) => {
+        if (!outdated) compareView.current?.setHighlighting({ left, right });
+      })
+      .catch(() => {
+        // Nobody asked for a guessed language, so it can fail quietly.
+        if (!outdated && picked) toast.error(highlightFailure);
+      });
+    return () => {
+      outdated = true;
+    };
+  }, [editorsReady, leftGrammar, rightGrammar, picked, highlightFailure]);
 
   useDismiss(optionsOpen, setOptionsOpen, optionsPanel, optionsButton);
   useDismiss(paletteOpen, setPaletteOpen, palettePanel, paletteButton);
@@ -761,17 +816,29 @@ export default function Home() {
     texts: Partial<Texts>,
     message: string,
     description?: string,
+    files: Partial<SideLanguages> = {},
   ) => {
     const previousTexts = editedTexts;
+    const previousLanguages = fileLanguages;
     setEditedTexts((currentTexts) => ({
       ...currentTexts,
       ...texts,
+    }));
+    setFileLanguages((currentLanguages) => ({
+      left: "left" in texts ? (files.left ?? null) : currentLanguages.left,
+      right: "right" in texts ? (files.right ?? null) : currentLanguages.right,
     }));
     toast(message, {
       id: UNDO_TOAST_ID,
       duration: UNDO_TOAST_MS,
       description,
-      action: { label: t.undo, onClick: () => setEditedTexts(previousTexts) },
+      action: {
+        label: t.undo,
+        onClick: () => {
+          setEditedTexts(previousTexts);
+          setFileLanguages(previousLanguages);
+        },
+      },
     });
   };
 
@@ -792,7 +859,10 @@ export default function Home() {
 
   const openFile = async (side: "left" | "right", file: File) => {
     const text = await readFile(file);
-    if (text !== null) replaceTexts({ [side]: text }, t.fileOpened(file.name));
+    if (text === null) return;
+    replaceTexts({ [side]: text }, t.fileOpened(file.name), undefined, {
+      [side]: languageOfFile(file.name),
+    });
   };
 
   const openTwoFiles = async (
@@ -807,6 +877,7 @@ export default function Home() {
       { left, right },
       t.fileOpened(`${leftFile.name}, ${rightFile.name}`),
       description,
+      { left: languageOfFile(leftFile.name), right: languageOfFile(rightFile.name) },
     );
   };
 
@@ -866,6 +937,7 @@ export default function Home() {
   const swapTexts = () => {
     toast.dismiss(UNDO_TOAST_ID);
     setEditedTexts({ left: rightText, right: leftText });
+    setFileLanguages({ left: fileLanguages.right, right: fileLanguages.left });
   };
 
   const clearTexts = () => {
@@ -926,6 +998,33 @@ export default function Home() {
         onClick={() => setIgnoreCase(!ignoreCase)}
       />
     </>
+  );
+
+  const detectedNames = [
+    ...new Set([detectedLanguages.left, detectedLanguages.right]),
+  ].flatMap((language) => (language ? CODE_LANGUAGE_NAMES[language] : []));
+  const highlightOption = (
+    <div className="option-group">
+      <label className="option-label" htmlFor="highlight-select">
+        {t.highlight}
+      </label>
+      <select
+        id="highlight-select"
+        className="select"
+        disabled={!hydrated}
+        value={languageChoice}
+        onChange={(event) => setLanguageChoice(event.target.value as CodeLanguageChoice)}
+      >
+        <option value="auto">{[t.highlightAuto, ...detectedNames].join(" · ")}</option>
+        <option value="none">{t.highlightOff}</option>
+        <hr />
+        {CODE_LANGUAGES.map((language) => (
+          <option key={language} value={language}>
+            {CODE_LANGUAGE_NAMES[language]}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 
   const viewOptions = (
@@ -1120,7 +1219,13 @@ export default function Home() {
             <h1>{t.headline}</h1>
           </div>
         </div>
-        {compactScreen ? null : <div className="bar-options">{ruleOptions}</div>}
+        {compactScreen ? null : (
+          <div className="bar-options">
+            {ruleOptions}
+            <span className="bar-divider" aria-hidden="true" />
+            {highlightOption}
+          </div>
+        )}
         <div className="bar-end">
           <div className="language-switch" role="group" aria-label={t.languageLabel}>
             <button
@@ -1264,6 +1369,7 @@ export default function Home() {
             aria-label={t.options}
           >
             {ruleOptions}
+            {highlightOption}
             {viewOptions}
             <div className="panel-actions">{textActions}</div>
             {privacy}

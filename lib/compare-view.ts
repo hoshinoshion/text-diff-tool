@@ -273,6 +273,8 @@ export class CompareView {
   private flashTimer = 0;
   private readonly labelConfig = new Compartment();
   private readonly wrapConfig = new Compartment();
+  private readonly highlightConfig = new Compartment();
+  private highlighting: Record<Side, Extension> = { left: [], right: [] };
   private readonly cleanUps: (() => void)[] = [];
 
   constructor(
@@ -280,7 +282,8 @@ export class CompareView {
     texts: Texts,
     labels: CompareViewLabels,
     wrapLines: boolean,
-    private readonly onEdit: (side: Side, text: string) => void,
+    /** `replaced` tells that nothing of the text before is left. */
+    private readonly onEdit: (side: Side, text: string, replaced: boolean) => void,
   ) {
     this.texts = texts;
     this.labels = labels;
@@ -311,6 +314,7 @@ export class CompareView {
             ]),
             keymap.of([...searchKeymap, ...historyKeymap, ...standardKeymap]),
             this.wrapConfig.of(wrapLines ? EditorView.lineWrapping : []),
+            this.highlightConfig.of([]),
             this.labelConfig.of(this.labelExtensions(side)),
             EditorView.updateListener.of((update) => {
               if (update.docChanged) {
@@ -323,7 +327,11 @@ export class CompareView {
                   this.cursorSide = side;
                   const text = update.state.doc.toString();
                   this.texts = { ...this.texts, [side]: text };
-                  this.onEdit(side, text);
+                  let replaced = true;
+                  update.changes.iterGaps(() => {
+                    replaced = false;
+                  });
+                  this.onEdit(side, text, replaced);
                 }
               }
               if (update.selectionSet || (update.focusChanged && update.view.hasFocus)) {
@@ -356,7 +364,11 @@ export class CompareView {
       );
       // Redrawing around the text being composed can break an input method, so
       // the marks wait until it is done.
-      const resume = () => window.setTimeout(() => this.render());
+      const resume = () =>
+        window.setTimeout(() => {
+          this.applyHighlighting();
+          this.render();
+        });
       contentDOM.addEventListener("compositionend", resume);
       this.cleanUps.push(() => {
         contentDOM.removeEventListener("compositionend", resume);
@@ -422,6 +434,12 @@ export class CompareView {
     }
   }
 
+  /** Colors the texts as code. An empty extension leaves a text plain. */
+  setHighlighting(highlighting: Record<Side, Extension>) {
+    this.highlighting = highlighting;
+    this.applyHighlighting();
+  }
+
   /** The row the cursor is in, or null if it was never placed in these texts. */
   cursorRow() {
     const side = this.cursorSide;
@@ -463,6 +481,16 @@ export class CompareView {
         yMargin: view.scrollDOM.clientHeight / 3,
       }),
     });
+  }
+
+  private applyHighlighting() {
+    if (this.isComposing()) return;
+    for (const side of SIDES) {
+      const view = this.views[side];
+      const highlighting = this.highlighting[side];
+      if (this.highlightConfig.get(view.state) === highlighting) continue;
+      view.dispatch({ effects: this.highlightConfig.reconfigure(highlighting) });
+    }
   }
 
   private moveFocus(side: Side) {
