@@ -104,13 +104,48 @@ test("patches still apply to Text A when differences are ignored", () => {
   );
 });
 
-test("decodes UTF-8, UTF-16 and legacy text files and rejects binary ones", () => {
-  const bytes = (...values) => new Uint8Array(values);
-  assert.equal(decodeTextFile(new TextEncoder().encode("\ufeffa\r\n中"), "en"), "a\n中");
-  assert.equal(decodeTextFile(bytes(0xff, 0xfe, 0x2d, 0x4e), "en"), "中");
-  assert.equal(decodeTextFile(bytes(0xfe, 0xff, 0x4e, 0x2d), "en"), "中");
-  assert.equal(decodeTextFile(bytes(0xd6, 0xd0, 0xce, 0xc4), "zh-CN"), "中文");
-  assert.equal(decodeTextFile(bytes(0x63, 0x61, 0x66, 0xe9), "en"), "café");
-  assert.equal(decodeTextFile(bytes(0x89, 0x50, 0x4e, 0x47, 0, 0), "en"), null);
-  assert.equal(decodeTextFile(bytes(), "en"), "");
+const bytes = (...values) => new Uint8Array(values);
+
+test("decodes UTF-8, UTF-16 and legacy text files", () => {
+  assert.equal(decodeTextFile(new TextEncoder().encode("\ufeffa\r\n中")), "a\n中");
+  assert.equal(decodeTextFile(bytes(0xff, 0xfe, 0x2d, 0x4e)), "中");
+  assert.equal(decodeTextFile(bytes(0xfe, 0xff, 0x4e, 0x2d)), "中");
+  assert.equal(decodeTextFile(bytes()), "");
+});
+
+test("tells GBK from Western text by its content", () => {
+  const latin1 = (text) => new Uint8Array(Buffer.from(text, "latin1"));
+  assert.equal(decodeTextFile(bytes(0xd6, 0xd0, 0xce, 0xc4)), "中文");
+  // 朱镕基, whose second character is outside GB 2312.
+  assert.equal(decodeTextFile(bytes(0xd6, 0xec, 0xe9, 0x46, 0xbb, 0xf9)), "朱镕基");
+  // 國語和漢字, in traditional characters.
+  assert.equal(
+    decodeTextFile(bytes(0x87, 0xf8, 0xd5, 0x5a, 0xba, 0xcd, 0x9d, 0x68, 0xd7, 0xd6)),
+    "國語和漢字",
+  );
+  // The second and third are also valid GB18030.
+  for (const text of ["café", "a naïve idea", "les créées", "Müller, Jürgen\n"]) {
+    assert.equal(decodeTextFile(latin1(text)), text);
+  }
+});
+
+test("decodes UTF-16 without a byte order mark", () => {
+  for (const text of ["Hello, world\n", "a", "一\n", "一二三\n第一行，一样\n", "Größe 5 €\n", "ok 😀"]) {
+    const littleEndian = Buffer.from(text, "utf16le");
+    const bigEndian = Buffer.from(littleEndian).swap16();
+    assert.equal(decodeTextFile(new Uint8Array(littleEndian)), text);
+    assert.equal(decodeTextFile(new Uint8Array(bigEndian)), text);
+  }
+});
+
+test("rejects binary files, with or without zero bytes", () => {
+  assert.equal(decodeTextFile(bytes(0x89, 0x50, 0x4e, 0x47, 0, 0)), null);
+  assert.equal(decodeTextFile(bytes(0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0)), null);
+  assert.equal(decodeTextFile(new TextEncoder().encode("%PDF-1.4\n1 0 obj\n")), null);
+
+  const random = createRandom(20_261_225);
+  for (let run = 0; run < 200; run += 1) {
+    const data = Uint8Array.from({ length: 2_000 }, () => 1 + Math.floor(random() * 255));
+    assert.equal(decodeTextFile(data), null);
+  }
 });
