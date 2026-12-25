@@ -707,12 +707,6 @@ button:focus-visible {
 
 /* Controls */
 
-.language-switch {
-  display: flex;
-  align-items: center;
-}
-
-.language-switch button,
 .text-button,
 .nav-button,
 .toggle {
@@ -731,7 +725,6 @@ button:focus-visible {
   cursor: pointer;
 }
 
-.language-switch button:hover,
 .text-button:hover,
 .nav-button:hover,
 .toggle:hover {
@@ -739,13 +732,8 @@ button:focus-visible {
   background: var(--hover-bg);
 }
 
-.language-switch button[aria-pressed="true"],
 .toggle[aria-pressed="true"] {
   color: var(--ink);
-}
-
-.language-switch button[aria-pressed="true"] {
-  font-weight: 700;
 }
 
 .icon-button {
@@ -1649,8 +1637,7 @@ button:focus-visible {
     gap: 6px;
   }
 
-  .bar .nav-button,
-  .language-switch button {
+  .bar .nav-button {
     padding: 0 7px;
   }
 

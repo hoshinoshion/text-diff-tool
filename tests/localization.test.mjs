@@ -42,10 +42,9 @@ test("detects Chinese browser language and remembers manual selection", () => {
   assert.match(page, /localStorage\.setItem\(LANGUAGE_STORAGE_KEY, nextLocale\)/);
   assert.match(page, /document\.cookie = `\$\{LANGUAGE_COOKIE_KEY\}=\$\{nextLocale\}/);
   assert.match(locale, /LANGUAGE_COOKIE_KEY = "text-diff-tool-language"/);
-  assert.match(page, /selectLanguage\("en"\)/);
-  assert.match(page, /selectLanguage\("zh-CN"\)/);
-  assert.match(page, /aria-pressed=\{locale === "en"\}/);
-  assert.match(page, /aria-pressed=\{locale === "zh-CN"\}/);
+  assert.match(page, /otherLocale: Locale = locale === "en" \? "zh-CN" : "en"/);
+  assert.match(page, /selectLanguage\(otherLocale\)/);
+  assert.match(page, /aria-label=\{t\.switchLanguage\}/);
 });
 
 test("updates document language and metadata after a language change", () => {
