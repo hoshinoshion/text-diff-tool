@@ -157,6 +157,7 @@ const translations = {
     openAfter: "Open a file as Text B",
     cleared: "Text cleared",
     fileOpened: (name: string) => `Opened ${name}`,
+    extraFilesIgnored: "Only the first two files were opened.",
     undo: "Undo",
     fileFailure: "Couldn’t open the file",
     fileNotText: (name: string) => `${name} doesn’t look like a text file.`,
@@ -264,6 +265,7 @@ const translations = {
     openAfter: "打开文件到文本 B",
     cleared: "已清空",
     fileOpened: (name: string) => `已打开 ${name}`,
+    extraFilesIgnored: "一次最多打开两个文件，其余已忽略。",
     undo: "撤销",
     fileFailure: "无法打开文件",
     fileNotText: (name: string) => `${name} 不是文本文件。`,
@@ -775,7 +777,11 @@ export default function Home() {
   };
 
   /** Replaces text in a way the browser's own undo can't restore. */
-  const replaceTexts = (texts: Partial<Texts>, message: string) => {
+  const replaceTexts = (
+    texts: Partial<Texts>,
+    message: string,
+    description?: string,
+  ) => {
     const previousTexts = editedTexts;
     setEditedTexts((currentTexts) => ({
       ...(currentTexts ?? PRESET_TEXTS[locale]),
@@ -784,6 +790,7 @@ export default function Home() {
     toast(message, {
       id: UNDO_TOAST_ID,
       duration: UNDO_TOAST_MS,
+      description,
       action: { label: t.undo, onClick: () => setEditedTexts(previousTexts) },
     });
   };
@@ -794,7 +801,7 @@ export default function Home() {
       return null;
     }
     try {
-      const text = decodeTextFile(new Uint8Array(await file.arrayBuffer()), locale);
+      const text = decodeTextFile(new Uint8Array(await file.arrayBuffer()));
       if (text !== null) return text;
       toast.error(t.fileFailure, { description: t.fileNotText(file.name) });
     } catch {
@@ -808,13 +815,18 @@ export default function Home() {
     if (text !== null) replaceTexts({ [side]: text }, t.fileOpened(file.name));
   };
 
-  const openTwoFiles = async (leftFile: File, rightFile: File) => {
+  const openTwoFiles = async (
+    leftFile: File,
+    rightFile: File,
+    description?: string,
+  ) => {
     const left = await readFile(leftFile);
     const right = await readFile(rightFile);
     if (left === null || right === null) return;
     replaceTexts(
       { left, right },
       t.fileOpened(`${leftFile.name}, ${rightFile.name}`),
+      description,
     );
   };
 
@@ -837,9 +849,12 @@ export default function Home() {
       if (!hydrated || !carriesFiles(event)) return;
       event.preventDefault();
       event.stopPropagation();
-      const [first, second] = event.dataTransfer.files;
-      if (first && second) void openTwoFiles(first, second);
-      else if (first) void openFile(side, first);
+      const [first, second, third] = event.dataTransfer.files;
+      if (first && second) {
+        void openTwoFiles(first, second, third && t.extraFilesIgnored);
+      } else if (first) {
+        void openFile(side, first);
+      }
     },
   });
 

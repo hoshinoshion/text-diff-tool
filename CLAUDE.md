@@ -72,7 +72,7 @@ The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't us
 
 ### Files and saved text
 
-- `lib/text-file.ts` decodes opened and dropped files. It returns null for binary files.
+- `lib/text-file.ts` decodes opened and dropped files. It judges the encoding by the content alone, never by the interface language, and returns null for binary files.
 - `lib/saved-texts.ts` keeps the texts in `localStorage`, only while the "Keep text" option is on. The entry's existence is what records that the option is on.
 - Clearing and opening a file go through `replaceTexts` in `app/page.tsx`, which offers an undo toast.
 
