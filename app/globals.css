@@ -585,7 +585,6 @@ button:focus-visible {
 }
 
 /* Only the two texts can be selected, so dragging never picks up labels. */
-.static-code,
 .pane .cm-content,
 .pane .cm-panel input {
   -webkit-user-select: text;
@@ -1126,6 +1125,32 @@ button:focus-visible {
   pointer-events: none;
 }
 
+/* Sits under the hint in the empty Text A, level with its first letter. */
+.example-button {
+  position: absolute;
+  top: 92px;
+  left: 60px;
+  z-index: 1;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  background: var(--side-line);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.example-button:hover:enabled {
+  background: var(--side-token);
+}
+
+/* The search panel takes its place. */
+.pane:has(.cm-panel) .example-button {
+  display: none;
+}
+
 /* Editors. The .cm-editor in each selector outranks CodeMirror's own rules. */
 
 .pane-editor {
@@ -1234,8 +1259,7 @@ button:focus-visible {
 }
 
 .pane .cm-line-changed,
-.pane .cm-spacer-fill-changed,
-.static-text .cm-line-changed {
+.pane .cm-spacer-fill-changed {
   background: var(--side-line);
 }
 
@@ -1321,7 +1345,7 @@ button:focus-visible {
   background: color-mix(in srgb, currentColor 28%, transparent);
 }
 
-/* The server-rendered text, laid out like the editors that replace it */
+/* The server-rendered empty texts, laid out like the editors that replace it */
 
 .static-text {
   position: absolute;
@@ -1330,17 +1354,13 @@ button:focus-visible {
   left: 0;
   width: 50%;
   padding-top: 6px;
+  display: flex;
   overflow: hidden;
   color: var(--side-ink);
 }
 
 .static-text-right {
   left: 50%;
-}
-
-.static-line {
-  min-height: 26px;
-  display: flex;
 }
 
 .static-number {
@@ -1353,11 +1373,9 @@ button:focus-visible {
   opacity: 0.78;
 }
 
-.static-code {
-  min-width: 0;
+.static-placeholder {
   padding: 0 16px 0 12px;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+  opacity: 0.75;
 }
 
 /* Matches COMPACT_SCREEN_QUERY in app/page.tsx */
@@ -1449,6 +1467,11 @@ button:focus-visible {
     padding: 0 8px;
   }
 
+  .example-button {
+    top: 84px;
+    left: 48px;
+  }
+
   .swap-button {
     top: 50%;
     left: 50%;
@@ -1487,6 +1510,13 @@ button:focus-visible {
   .toggle-switch,
   .toggle-switch::after {
     transition: none;
+  }
+}
+
+/* It would push the options button off the screen, and the hint says enough. */
+@media (max-width: 480px) {
+  .status-waiting {
+    display: none;
   }
 }
 

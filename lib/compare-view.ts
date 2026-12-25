@@ -8,7 +8,6 @@ import {
   RangeSet,
   StateEffect,
   StateField,
-  Transaction,
 } from "@codemirror/state";
 import {
   type BlockInfo,
@@ -303,6 +302,13 @@ export class CompareView {
             highlightSpecialChars(),
             history(),
             search({ top: true }),
+            // Pressing Escape first gives Tab back to the browser for a moment, so
+            // the buttons in between stay within reach of the keyboard.
+            keymap.of([
+              side === "left"
+                ? { key: "Tab", run: () => this.moveFocus("right") }
+                : { key: "Shift-Tab", run: () => this.moveFocus("left") },
+            ]),
             keymap.of([...searchKeymap, ...historyKeymap, ...standardKeymap]),
             this.wrapConfig.of(wrapLines ? EditorView.lineWrapping : []),
             this.labelConfig.of(this.labelExtensions(side)),
@@ -366,18 +372,19 @@ export class CompareView {
     for (const side of SIDES) this.views[side].destroy();
   }
 
-  /** Shows texts that didn't come from typing. `undoable` adds an undo step. */
-  setTexts(texts: Texts, undoable: boolean) {
+  focus(side: Side) {
+    this.views[side].focus();
+  }
+
+  /** Shows texts that didn't come from typing, as one undo step. */
+  setTexts(texts: Texts) {
     for (const side of SIDES) {
       if (texts[side] === this.texts[side]) continue;
       const view = this.views[side];
       view.dispatch({
         changes: { from: 0, to: view.state.doc.length, insert: texts[side] },
         effects: fromPage.of(null),
-        annotations: [
-          Transaction.addToHistory.of(undoable),
-          isolateHistory.of("full"),
-        ],
+        annotations: isolateHistory.of("full"),
       });
       view.scrollDOM.scrollTop = 0;
       this.expanded = [];
@@ -456,6 +463,11 @@ export class CompareView {
         yMargin: view.scrollDOM.clientHeight / 3,
       }),
     });
+  }
+
+  private moveFocus(side: Side) {
+    this.focus(side);
+    return true;
   }
 
   private labelExtensions(side: Side): Extension {

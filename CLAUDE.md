@@ -74,17 +74,18 @@ The size limits at the top of `lib/diff.ts` keep huge inputs tractable. Don't us
 
 - `lib/text-file.ts` decodes opened and dropped files. It returns null for binary files.
 - `lib/saved-texts.ts` keeps the texts in `localStorage`, only while the "Keep text" option is on. The entry's existence is what records that the option is on.
+- The page opens empty. Each empty text shows the hint, and the example button shows only while both are empty.
 - Clearing and opening a file go through `replaceTexts` in `app/page.tsx`, which offers an undo toast.
 
 ### Keeping the UI responsive
 
-- **Inline or worker.** `app/use-diff.ts` calls `computeDiff` during render when the input is 20k characters or less, so server rendering and the first paint include the result. Larger inputs go to `lib/diff.worker.ts`:
+- **Inline or worker.** `app/use-diff.ts` calls `computeDiff` during render when the input is 20k characters or less, so short texts never wait. Larger inputs go to `lib/diff.worker.ts`:
   - requests are debounced;
   - a worker still busy with an outdated request is terminated;
   - if a Web Worker is unavailable or fails, the diff runs on the main thread instead.
 
   The worker file uses relative imports only.
-- **Drawing.** CodeMirror draws only the lines near the viewport, so long texts stay cheap. The page never renders all rows, except in the server-rendered `StaticComparison` that the editors replace.
+- **Drawing.** CodeMirror draws only the lines near the viewport, so long texts stay cheap. The page never renders all rows. The server renders only the empty `StaticEditors`, which the editors replace.
 
 ### Editors (`lib/compare-view.ts`)
 
@@ -95,6 +96,7 @@ Editing and comparing happen in the same place: two CodeMirror editors that mark
 - **Scrolling.** The side in use leads and the other follows a shared row, not the same offset, because the undrawn parts can differ in height.
 - **Scrollbars.** Where the system's scrollbars take up space, as on Windows, `lib/overlay-scrollbars.ts` hides them and draws floating ones, which show while that side scrolls or the mouse is near the edge. Elsewhere the system's own are kept.
 - **Jumping.** The previous and next buttons start from `cursorRow()`, the last cursor position, which outlives the focus moving to the button. `reveal` moves the cursor along, so repeated clicks advance.
+- **Tab.** Tab goes from Text A to Text B and Shift+Tab back. CodeMirror gives Tab back to the browser for two seconds after Escape, which keeps the buttons in Text B's heading reachable from the keyboard.
 - **Folding.** `lib/diff-view.ts` finds the runs to fold: every matching line, without context, so that the option visibly works on short texts too. It is off until asked for, so that pasted text never seems to vanish. A fold isn't placed over the cursor.
 - **CodeMirror version.** Keep `@codemirror/view` on 6.43.x for now. With a spacer after the last line, replacing all text through an input method adds an empty line in 6.44.1 and 6.44.3, and freezes the page in 6.44.4. Before upgrading, select all and insert text without a key press (Playwright's `keyboard.insertText`).
 - **Widget size.** CodeMirror doesn't count margins, so space around a block widget must be padding.

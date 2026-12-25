@@ -69,6 +69,8 @@ const THEME_CHANGE_EVENT = "text-diff-tool-theme-change";
 const WHITESPACE_MODES: readonly WhitespaceMode[] = ["none", "amount", "all"];
 // Below this width the bars can't hold every option, so they move to a panel.
 const COMPACT_SCREEN_QUERY = "(max-width: 1239px)";
+// Focusing an editor on a touch screen would bring up the keyboard.
+const MOUSE_QUERY = "(hover: hover) and (pointer: fine)";
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
 const SAVE_DEBOUNCE_MS = 300;
 const UNDO_TOAST_ID = "undo-replaced-text";
@@ -77,7 +79,8 @@ const PATCH_FILE_NAME = "changes.patch";
 const NO_ROWS: DetailedRow[] = [];
 let sessionLocale: Locale | null = null;
 
-const PRESET_TEXTS: Record<Locale, Texts> = {
+const EMPTY_TEXTS: Texts = { left: "", right: "" };
+const EXAMPLE_TEXTS: Record<Locale, Texts> = {
   en: {
     left: `Lemon Pound Cake
 
@@ -137,6 +140,7 @@ const translations = {
     before: "Text A",
     after: "Text B",
     placeholder: "Paste text or drop a file…",
+    showExample: "See an example",
     clearBefore: "Clear Text A",
     clearAfter: "Clear Text B",
     copyBefore: "Copy Text A",
@@ -226,6 +230,7 @@ const translations = {
     before: "文本 A",
     after: "文本 B",
     placeholder: "粘贴文本，或拖入文件…",
+    showExample: "看示例",
     clearBefore: "清空文本 A",
     clearAfter: "清空文本 B",
     copyBefore: "复制文本 A",
@@ -435,18 +440,10 @@ function LogoMark() {
 }
 
 /**
- * Draws the comparison until the editors replace it, so that the page arrives
- * complete from the server.
+ * Stands in for the empty editors until they replace it, so that the page
+ * arrives complete from the server.
  */
-function StaticComparison({
-  rows,
-  marked,
-  t,
-}: {
-  rows: DetailedRow[];
-  marked: boolean;
-  t: Translation;
-}) {
+function StaticEditors({ t }: { t: Translation }) {
   return (["left", "right"] as const).map((side) => (
     <div
       key={side}
@@ -456,32 +453,8 @@ function StaticComparison({
       aria-multiline="true"
       aria-label={side === "left" ? t.before : t.after}
     >
-      {rows.map((row, index) => {
-        const line = row[side];
-        const changed = marked && row.kind === "changed";
-        return (
-          <div
-            key={index}
-            className={`static-line ${
-              changed ? (line ? "cm-line-changed" : "cm-spacer-gap") : ""
-            }`}
-          >
-            <span className="static-number">{line?.number}</span>
-            <span className="static-code">
-              {changed && row.segments
-                ? row.segments[side].map((segment, segmentIndex) => (
-                    <span
-                      key={segmentIndex}
-                      className={segment.kind === "same" ? undefined : "cm-token-changed"}
-                    >
-                      {segment.text}
-                    </span>
-                  ))
-                : line?.text}
-            </span>
-          </div>
-        );
-      })}
+      <span className="static-number">1</span>
+      <span className="static-placeholder">{t.placeholder}</span>
     </div>
   ));
 }
@@ -587,7 +560,7 @@ export default function Home() {
     isCompactScreen,
     () => false,
   );
-  const [editedTexts, setEditedTexts] = useState<Texts | null>(null);
+  const [editedTexts, setEditedTexts] = useState<Texts>(EMPTY_TEXTS);
   const [keepText, setKeepText] = useState(false);
   const [savedTextsChecked, setSavedTextsChecked] = useState(false);
   const [ignoreCase, setIgnoreCase] = useState(false);
@@ -613,23 +586,24 @@ export default function Home() {
   const compareView = useRef<CompareView | null>(null);
   const [editorsReady, setEditorsReady] = useState(false);
   const t = translations[locale];
-  const { left: leftText, right: rightText } = editedTexts ?? PRESET_TEXTS[locale];
+  const { left: leftText, right: rightText } = editedTexts;
+  const empty = leftText === "" && rightText === "";
 
-  // Saved text can only be read in the browser, so it replaces the example
+  // Saved text can only be read in the browser, so it fills the editors
   // right after hydration.
   if (hydrated && !savedTextsChecked) {
     setSavedTextsChecked(true);
     const saved = readSavedTexts();
     if (saved) {
       setKeepText(true);
-      setEditedTexts(saved.texts);
+      if (saved.texts) setEditedTexts(saved.texts);
     }
   }
 
   const editText = (side: Side, text: string) => {
     toast.dismiss(UNDO_TOAST_ID);
     setEditedTexts((currentTexts) => ({
-      ...(currentTexts ?? PRESET_TEXTS[locale]),
+      ...currentTexts,
       [side]: text,
     }));
   };
@@ -679,6 +653,15 @@ export default function Home() {
       (side, text) => latestView.current.editText(side, text),
     );
     compareView.current = view;
+    // Ready for pasting, unless the person already went somewhere else.
+    if (
+      !latest.leftText &&
+      !latest.rightText &&
+      document.activeElement === document.body &&
+      window.matchMedia(MOUSE_QUERY).matches
+    ) {
+      view.focus("left");
+    }
     setEditorsReady(true);
     return () => {
       compareView.current = null;
@@ -691,11 +674,8 @@ export default function Home() {
   useLayoutEffect(() => compareView.current?.setWrapLines(wrapLines), [wrapLines]);
   useLayoutEffect(
     () =>
-      compareView.current?.setTexts(
-        { left: leftText, right: rightText },
-        editedTexts !== null,
-      ),
-    [leftText, rightText, editedTexts],
+      compareView.current?.setTexts({ left: leftText, right: rightText }),
+    [leftText, rightText],
   );
   useLayoutEffect(() => {
     // While a diff is pending, the rows don't match the text yet.
@@ -778,7 +758,7 @@ export default function Home() {
   const replaceTexts = (texts: Partial<Texts>, message: string) => {
     const previousTexts = editedTexts;
     setEditedTexts((currentTexts) => ({
-      ...(currentTexts ?? PRESET_TEXTS[locale]),
+      ...currentTexts,
       ...texts,
     }));
     toast(message, {
@@ -862,13 +842,19 @@ export default function Home() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
   };
 
+  const showExample = () => {
+    setEditedTexts(EXAMPLE_TEXTS[locale]);
+    // The button is about to disappear, and the focus with it.
+    if (window.matchMedia(MOUSE_QUERY).matches) compareView.current?.focus("left");
+  };
+
   const swapTexts = () => {
     toast.dismiss(UNDO_TOAST_ID);
     setEditedTexts({ left: rightText, right: leftText });
   };
 
   const clearTexts = () => {
-    if (leftText || rightText) replaceTexts({ left: "", right: "" }, t.cleared);
+    if (!empty) replaceTexts({ left: "", right: "" }, t.cleared);
   };
 
   const copyText = async (source: "left" | "right" | "patch") => {
@@ -981,7 +967,7 @@ export default function Home() {
       <button
         type="button"
         className="text-button"
-        disabled={!hydrated || !(leftText || rightText)}
+        disabled={!hydrated || empty}
         onClick={clearTexts}
       >
         <Trash2 size={15} aria-hidden="true" />
@@ -992,7 +978,7 @@ export default function Home() {
 
   let status;
   if (!comparing) {
-    status = <span>{t.waiting}</span>;
+    status = <span className="status-waiting">{t.waiting}</span>;
   } else if (!result || pending) {
     status = (
       <span className="status-main">
@@ -1081,6 +1067,16 @@ export default function Home() {
             </button>
           </div>
         </div>
+        {isLeft && empty ? (
+          <button
+            type="button"
+            className="example-button"
+            disabled={!hydrated}
+            onClick={showExample}
+          >
+            {t.showExample}
+          </button>
+        ) : null}
         <div className="pane-editor" ref={isLeft ? leftHost : rightHost} />
         {dropTarget === side ? <div className="drop-hint">{t.dropFile}</div> : null}
       </section>
@@ -1193,9 +1189,7 @@ export default function Home() {
           <ArrowLeftRight size={15} aria-hidden="true" />
           <span>{t.swapShort}</span>
         </button>
-        {editorsReady ? null : (
-          <StaticComparison rows={rows} marked={comparing} t={t} />
-        )}
+        {editorsReady ? null : <StaticEditors t={t} />}
       </div>
 
       <footer className="bar bar-bottom">

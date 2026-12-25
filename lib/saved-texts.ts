@@ -4,7 +4,7 @@ export const SAVED_TEXTS_KEY = "text-diff-tool-texts";
 
 /**
  * Reads what an earlier visit saved. The entry exists only while the person
- * has chosen to keep their text; `texts` is null if they never edited it.
+ * has chosen to keep their text; `texts` is null if the entry holds none.
  */
 export function readSavedTexts(): { texts: Texts | null } | null {
   try {
@@ -28,7 +28,7 @@ export function readSavedTexts(): { texts: Texts | null } | null {
 }
 
 /** Returns false when the browser has no room or blocks storage. */
-export function saveTexts(texts: Texts | null) {
+export function saveTexts(texts: Texts) {
   try {
     window.localStorage.setItem(SAVED_TEXTS_KEY, JSON.stringify(texts));
     return true;
