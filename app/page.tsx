@@ -20,6 +20,7 @@ import {
   Copy,
   Download,
   FolderOpen,
+  Languages,
   LoaderCircle,
   LockKeyhole,
   Moon,
@@ -136,7 +137,8 @@ const translations = {
       "Paste two texts and see exactly where they differ, line by line and word by word. Runs entirely in your browser.",
     headline: "Compare text",
     privacy: "Processed locally",
-    languageLabel: "Language",
+    // Names the other language in that language, for people who can't read this one.
+    switchLanguage: "切换到中文",
     colors: "Colors",
     paletteNames: {
       mauve: "Rose · Mauve",
@@ -204,10 +206,10 @@ const translations = {
     whitespaceAll: "Ignore all",
     whitespaceAllTitle: "Leave spaces and tabs out of the comparison, like git diff -w",
     wrapLines: "Wrap lines",
-    highlight: "Highlighting",
+    highlight: "Syntax highlighting",
     highlightAuto: "Auto",
     highlightOff: "Off",
-    highlightFailure: "Couldn’t load the highlighting",
+    highlightFailure: "Couldn’t load syntax highlighting",
     foldMatching: "Hide matching",
     foldMatchingTitle: "Show only the lines that differ",
     nothingToFold: "No matching lines to hide",
@@ -231,7 +233,7 @@ const translations = {
       "粘贴两段文本，逐行、逐词标出差异。全部在浏览器本地完成，内容不会上传。",
     headline: "文本对比",
     privacy: "文本仅在本地处理",
-    languageLabel: "语言",
+    switchLanguage: "Switch to English",
     colors: "配色",
     paletteNames: {
       mauve: "藕粉 · 藕紫",
@@ -313,10 +315,10 @@ const translations = {
     whitespaceAll: "全部忽略",
     whitespaceAllTitle: "完全不比较空格和制表符（同 git diff -w）",
     wrapLines: "自动换行",
-    highlight: "代码高亮",
+    highlight: "语法高亮",
     highlightAuto: "自动",
     highlightOff: "关闭",
-    highlightFailure: "无法加载代码高亮",
+    highlightFailure: "无法加载语法高亮",
     foldMatching: "隐藏相同行",
     foldMatchingTitle: "只显示有差异的行",
     nothingToFold: "没有可隐藏的相同行",
@@ -610,6 +612,7 @@ export default function Home() {
   const compareView = useRef<CompareView | null>(null);
   const [editorsReady, setEditorsReady] = useState(false);
   const t = translations[locale];
+  const otherLocale: Locale = locale === "en" ? "zh-CN" : "en";
   const { left: leftText, right: rightText } = editedTexts;
   const empty = leftText === "" && rightText === "";
 
@@ -1227,26 +1230,17 @@ export default function Home() {
           </div>
         )}
         <div className="bar-end">
-          <div className="language-switch" role="group" aria-label={t.languageLabel}>
-            <button
-              type="button"
-              disabled={!hydrated}
-              aria-pressed={locale === "en"}
-              onClick={() => selectLanguage("en")}
-              lang="en"
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              disabled={!hydrated}
-              aria-pressed={locale === "zh-CN"}
-              onClick={() => selectLanguage("zh-CN")}
-              lang="zh-CN"
-            >
-              中文
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={!hydrated}
+            className="icon-button"
+            onClick={() => selectLanguage(otherLocale)}
+            lang={otherLocale}
+            aria-label={t.switchLanguage}
+            title={t.switchLanguage}
+          >
+            <Languages size={17} aria-hidden="true" />
+          </button>
           <button
             ref={paletteButton}
             type="button"
