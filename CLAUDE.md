@@ -102,7 +102,7 @@ Editing and comparing happen in the same place: two CodeMirror editors that mark
 - **Widget size.** CodeMirror doesn't count margins, so space around a block widget must be padding.
 - **Small screens.** Below `COMPACT_SCREEN_QUERY` the options move from the bars to a panel. Up to 760px wide the panes stack.
 
-### Code highlighting
+### Syntax highlighting
 
 - `lib/code-language.ts` lists the languages and guesses which one a text is in, from weighted patterns per line. Ordinary text must stay plain, so doubt means `null`. The name of an opened file beats the guess, until its text is replaced as a whole. Each side is judged on its own, and a text too short to tell goes with a similar one on the other side.
 - `lib/code-highlight.ts` loads a CodeMirror grammar the first time it is needed. It takes only the grammar, because the packages' own extensions complete words and close tags while typing.
