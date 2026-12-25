@@ -154,8 +154,9 @@ test("controls stay disabled until the page hydrates", async () => {
   for (const text of texts) assert.match(text, /\baria-readonly=["']true["']/i, text);
 });
 
-test("server-renders both texts with their differences marked", async () => {
+test("starts with two empty texts, a hint and an example on request", async () => {
   const html = await renderPage();
-  assert.match(html, /Lemon Pound Cake/);
-  assert.match(html, /<span class="cm-token-changed">175<\/span>/);
+  assert.equal(html.match(/Paste text or drop a file…<\/span>/g)?.length, 2);
+  assert.match(html, />See an example<\/button>/);
+  assert.doesNotMatch(html.split("<script")[0], /Lemon Pound Cake/);
 });

@@ -16,6 +16,7 @@ Production URL: [diff.hoshinoshion.com](https://diff.hoshinoshion.com)
 - Unchanged lines collapse around each change (with a switch)
 - Two whitespace options: ignore changes in the amount of whitespace (`git diff -b`) or ignore all whitespace (`git diff -w`)
 - Optional case-insensitive comparison
+- Tab moves from the left text to the right one, Shift+Tab moves back
 - Buttons that jump to the previous or next difference
 - Open or drop text files (UTF-8, UTF-16 and GBK/GB18030); drop two files at once to fill both sides
 - Copy or download the result as a unified patch

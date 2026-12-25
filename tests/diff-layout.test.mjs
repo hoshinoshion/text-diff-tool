@@ -46,6 +46,11 @@ test("moves the options to a panel and stacks the panes on small screens", () =>
   assert.match(css, /@media \(max-width: 760px\)/);
 });
 
+test("moves between the two texts with Tab and Shift+Tab", () => {
+  assert.match(editor, /key: "Tab", run: \(\) => this\.moveFocus\("right"\)/);
+  assert.match(editor, /key: "Shift-Tab", run: \(\) => this\.moveFocus\("left"\)/);
+});
+
 test("folds matching lines only on request", () => {
   assert.match(page, /\[foldMatching, setFoldMatching\] = useState\(false\)/);
   assert.match(editor, /buildDisplayItems\(this\.rows, this\.fold\)/);
