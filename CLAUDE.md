@@ -102,6 +102,13 @@ Editing and comparing happen in the same place: two CodeMirror editors that mark
 - **Widget size.** CodeMirror doesn't count margins, so space around a block widget must be padding.
 - **Small screens.** Below `COMPACT_SCREEN_QUERY` the options move from the bars to a panel. Up to 760px wide the panes stack.
 
+### Code highlighting
+
+- `lib/code-language.ts` lists the languages and guesses which one a text is in, from weighted patterns per line. Ordinary text must stay plain, so doubt means `null`. The name of an opened file beats the guess, until its text is replaced as a whole. Each side is judged on its own, and a text too short to tell goes with a similar one on the other side.
+- `lib/code-highlight.ts` loads a CodeMirror grammar the first time it is needed. It takes only the grammar, because the packages' own extensions complete words and close tags while typing.
+- A new language needs a name, file extensions, patterns, a loader and a snippet in `tests/code-language.test.mjs`.
+- The `--code-*` colors are shared by all color themes. They need a contrast of 4.5 on every `--sheet-*-bg` and `--sheet-*-line`. Marked differences drop them for the plain text color.
+
 ### Wording and logo
 
 The page compares two equal texts, A and B, not an old and a new version, so UI strings say "difference", never "change". The `removed`/`added` names in the code and tokens stand for sides A and B.

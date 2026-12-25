@@ -83,6 +83,11 @@
   --sheet-a-token: #c98fa5;
   --sheet-b-line: #d2c1d8;
   --sheet-b-token: #b594c3;
+  --code-keyword: #70355e;
+  --code-string: #3a5633;
+  --code-number: #714321;
+  --code-name: #25526f;
+  --code-comment: #554f54;
 }
 
 /* Dark colors follow the system unless the visitor picked a theme. */
@@ -134,6 +139,11 @@
     --sheet-a-token: #915c72;
     --sheet-b-line: #57455e;
     --sheet-b-token: #80618c;
+    --code-keyword: #ecb3d8;
+    --code-string: #b9d3b3;
+    --code-number: #ecc0a3;
+    --code-name: #aad0ec;
+    --code-comment: #c5bfc4;
   }
 }
 
@@ -184,6 +194,11 @@
   --sheet-a-token: #915c72;
   --sheet-b-line: #57455e;
   --sheet-b-token: #80618c;
+  --code-keyword: #ecb3d8;
+  --code-string: #b9d3b3;
+  --code-number: #ecc0a3;
+  --code-name: #aad0ec;
+  --code-comment: #c5bfc4;
 }
 
 /* A subset of Noto Serif SC with only the interface's headings, so they look
@@ -849,6 +864,39 @@ button:focus-visible {
   background: var(--brand);
 }
 
+.select {
+  /* Without the arrow */
+  appearance: none;
+  max-width: 160px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--hover-bg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  field-sizing: content;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.select:hover:enabled {
+  background: var(--pressed-bg);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.select option,
+.select hr {
+  color: var(--ink);
+  background: var(--paper);
+}
+
 .status {
   display: flex;
   align-items: baseline;
@@ -1268,6 +1316,36 @@ button:focus-visible {
   background: var(--side-token);
 }
 
+/* Code. The colors read well on both sides of every color theme. */
+.code-keyword {
+  color: var(--code-keyword);
+}
+
+.code-string {
+  color: var(--code-string);
+}
+
+.code-number {
+  color: var(--code-number);
+}
+
+.code-name {
+  color: var(--code-name);
+}
+
+.code-comment {
+  color: var(--code-comment);
+}
+
+.code-heading {
+  font-weight: 700;
+}
+
+/* A difference stands out more than what kind of code it is. */
+.cm-token-changed [class^="code-"] {
+  color: inherit;
+}
+
 /* Lines that only the other side has */
 .cm-spacer-gap {
   background: repeating-linear-gradient(
@@ -1433,6 +1511,12 @@ button:focus-visible {
 
   .options-panel .option-group {
     flex-wrap: wrap;
+  }
+
+  /* Like the editors, or iOS zooms in. */
+  .select {
+    max-width: 200px;
+    font-size: 16px;
   }
 
   .panes {
